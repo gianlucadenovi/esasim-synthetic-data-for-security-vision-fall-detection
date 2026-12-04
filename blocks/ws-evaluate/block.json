@@ -1,0 +1,116 @@
+{
+    "id": "ws-evaluate",
+    "version": "1",
+    "name": "Evaluate",
+    "category": "My blocks",
+    "icon": "check",
+    "side": "backend",
+    "customizable": true,
+    "summary": "Scores every event × variant (recall, precision, mAP, false alarms per camera per day, hard negatives, conditions, cost), the rules, and recommends the cheapest source mix",
+    "help": "Wire the curated dataset and the models (Fine-tune outputs, or a Project assets block with models/*). Events with real test frames are scored on them; others on the synthetic test split, marked in the test_set column. If synthetic data doesn't help an event, the recommendation says so.",
+    "inputs": [
+        {
+            "id": "dataset",
+            "label": "Dataset",
+            "type": "files",
+            "many": true
+        },
+        {
+            "id": "models",
+            "label": "Models and cards",
+            "type": "files",
+            "many": true,
+            "formats": [
+                "pt",
+                "json"
+            ]
+        }
+    ],
+    "outputs": [
+        {
+            "id": "tables",
+            "label": "Tables",
+            "type": "table",
+            "formats": [
+                "csv"
+            ],
+            "help": "summary, false_alarms, by_condition, hard_negatives, errors, rules, cost"
+        },
+        {
+            "id": "report",
+            "label": "Recommendation",
+            "type": "text",
+            "formats": [
+                "md",
+                "json"
+            ]
+        },
+        {
+            "id": "errors_fixed",
+            "label": "Errors fixed (vs A)",
+            "type": "files",
+            "formats": [
+                "jpg"
+            ]
+        },
+        {
+            "id": "errors_left",
+            "label": "Errors left",
+            "type": "files",
+            "formats": [
+                "jpg"
+            ]
+        }
+    ],
+    "params": [
+        {
+            "key": "persistence",
+            "label": "Persistence (frames before an alarm)",
+            "type": "number",
+            "default": 2
+        },
+        {
+            "key": "fps",
+            "label": "Frames per second",
+            "type": "number",
+            "default": 2
+        },
+        {
+            "key": "iou",
+            "label": "IoU for a match",
+            "type": "number",
+            "default": 0.5
+        },
+        {
+            "key": "imgsz",
+            "label": "Image size",
+            "type": "number",
+            "default": 640
+        },
+        {
+            "key": "max_frames",
+            "label": "At most (test frames)",
+            "type": "number",
+            "default": 4000
+        },
+        {
+            "key": "gallery_max",
+            "label": "Error images per variant and kind",
+            "type": "number",
+            "default": 12
+        }
+    ],
+    "hardware": [
+        "cpu",
+        "nvidia"
+    ],
+    "packages": [
+        "torch",
+        "ultralytics>=8.4.0",
+        "opencv-python-headless",
+        "numpy"
+    ],
+    "esasim": {
+        "version": 1
+    }
+}

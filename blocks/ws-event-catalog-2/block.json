@@ -1,0 +1,76 @@
+{
+    "id": "ws-event-catalog-2",
+    "version": "1",
+    "name": "Event catalog",
+    "category": "My blocks",
+    "icon": "list",
+    "side": "backend",
+    "customizable": true,
+    "summary": "Reads and checks the event catalog (YAML) and gives the other blocks the chosen events, resolved and versioned",
+    "help": "Wire a Project assets block with catalog/catalog.yaml into Catalog, or paste the catalog in Catalog text (the Catalog editor view does that). Problems stop the run with the list of them. Events: all, or names separated by commas; a rule event brings in the detector events it uses.",
+    "inputs": [
+        {
+            "id": "catalog",
+            "label": "Catalog file",
+            "type": "files",
+            "optional": true,
+            "formats": [
+                "yaml",
+                "yml"
+            ]
+        }
+    ],
+    "outputs": [
+        {
+            "id": "catalog",
+            "label": "Catalog",
+            "type": "files",
+            "formats": [
+                "yaml",
+                "json"
+            ],
+            "help": "catalog.yaml as read and catalog.json resolved"
+        },
+        {
+            "id": "table",
+            "label": "Events",
+            "type": "table",
+            "formats": [
+                "csv"
+            ]
+        },
+        {
+            "id": "report",
+            "label": "Check report",
+            "type": "text",
+            "formats": [
+                "md"
+            ]
+        }
+    ],
+    "params": [
+        {
+            "key": "events",
+            "label": "Events",
+            "type": "text",
+            "default": "all",
+            "help": "all, or event names separated by commas"
+        },
+        {
+            "key": "catalog_text",
+            "label": "Catalog text",
+            "type": "textarea",
+            "default": "",
+            "help": "Leave empty to read the wired catalog file"
+        }
+    ],
+    "hardware": [
+        "cpu"
+    ],
+    "packages": [
+        "pyyaml"
+    ],
+    "esasim": {
+        "version": 1
+    }
+}

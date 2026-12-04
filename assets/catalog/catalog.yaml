@@ -1,0 +1,346 @@
+# ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+# Event catalog · Synthetic data factory for vision AI
+#
+# Everything event-specific lives here; the blocks only read it. To add an event, add an entry under `events:`
+# (see the README for a worked example), press "Check and save" in the Catalog view, and pick it in flow 3.
+#
+# Vocabulary the simulator understands (the same words build the text-to-video prompts):
+#   actions      walk, stand, carry_box, pose:<name in poses>, fall:<forward|backward|sideways|trip|collapse>,
+#                leave_object, stay_with_object, enter_zone, loiter, none (nobody acts)
+#   from / box   which subjects a class is drawn from (person, prop:<name>, attire:<name>) and which pixels make its
+#                label (person, head, torso, prop)
+#   `when`       a condition on the subject's state, in Python syntax, with these names:
+#                person: head_z, head_vz (m/s), torso_tilt (deg), pelvis_z, speed (m/s), action, wears('<attire>')
+#                prop:   speed, moving, age_s, owner_dist (m, -1 if no owner), unattended_s, kind
+#   tasks        box (YOLO detect), segment (YOLO segment), pose (YOLO pose, COCO 17 keypoints)
+#   teacher      how text-to-video frames are auto-labelled: `detect` is the open-vocabulary prompt (Grounding DINO or
+#                SAM 3; phrases separated by '. '), `coco` the COCO names YOLO26x may use instead, `shape` a condition
+#                on the box (w, h in pixels), `check` a yes/no question the vision-language model answers on the crop,
+#                and `expect` the answer that makes the class
+#   alarm        whether a detection of the class is an alert (default yes; counter-classes such as head_hard_hat: no)
+# ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+version: 1
+
+defaults:
+  fps: 2                      # frames exported per second of clip
+  clip_seconds: 6
+  frames_per_event: 1500      # positives; hard negatives are made in the same amount
+  operating_point: {metric: recall, at_least: 0.90, then_minimize: false_alarms_per_camera_day}
+  randomization:
+    time_of_day: {day: 0.45, dusk: 0.20, night: 0.35}
+    night_ir: 0.75            # share of night clips seen in infrared
+    weather: {clear: 0.75, haze: 0.15, rain_on_lens: 0.10}
+    glare: 0.25
+    motion_blur: 0.30
+    noise: [0.0, 0.04]        # sensor noise (sigma, 0-1 scale)
+    jpeg_quality: [35, 92]
+    camera_height: 0.10       # +-10 % of the camera's height
+    camera_tilt: 0.10         # +-10 % of its tilt
+    camera_fov_deg: [40, 52]  # vertical field of view (lens)
+    people: [1, 4]
+    crowd_share: 0.20         # share of clips with 5 to 8 people
+    clutter: [0, 6]           # extra boxes and bags lying about
+
+vocabulary:
+  environments:
+    warehouse: "warehouse with tall pallet racking"
+    parking_lot: "outdoor parking lot"
+    lobby: "office building lobby"
+  views:
+    ceiling: "CCTV footage from a ceiling-mounted security camera, high angle looking down"
+    wall: "CCTV footage from a wall-mounted security camera four metres up"
+  time_of_day:
+    day: "in daylight"
+    dusk: "at dusk, dim light"
+    night: "at night under sodium lamps"
+    night_ir: "at night, black-and-white infrared"
+  conditions:
+    glare: "with lens flare from a bright light"
+    motion_blur: "slight motion blur"
+    haze: "hazy air"
+    rain_on_lens: "raindrops on the lens"
+    crowd: "several other people walking in the background"
+  style: "realistic surveillance video, fixed camera, low resolution, timestamp overlay"
+  negative_prompt: "cartoon, CGI, cinematic camera movement, close-up, faces in focus, text, watermark"
+
+# ── where the clips happen: fixed CCTV cameras at realistic heights (metres, z up) ─────────────────────────────────
+environments:
+  warehouse:
+    builtin: spot_warehouse   # the layout of "Spot Mini · Autonomous Warehouse Security"
+    cameras:
+      - {name: wh_aisle_a, label: "Aisle A", pos: [-1.2, 5.0, 4.6], look: [9.0, 5.0, 0.0]}
+      - {name: wh_aisle_b, label: "Aisle B", pos: [25.4, 12.1, 4.2], look: [15.5, 11.2, 0.0]}
+      - {name: wh_docks, label: "Loading docks", pos: [-5.2, -4.4, 4.9], look: [7.0, -1.5, 0.0]}
+      - {name: wh_entrance, label: "East entrance", pos: [35.2, -4.4, 3.4], look: [29.0, 2.5, 0.0]}
+    zones:                    # floor polygons (x, y) for rules
+      restricted: [[30.0, 9.5], [32.0, 9.5], [32.0, 15.0], [30.0, 15.0]]      # the mezzanine ramp
+      forklift_lane: [[-3.0, -3.4], [24.0, -3.4], [24.0, -1.8], [-3.0, -1.8]]
+  parking_lot:
+    size: [40.0, 30.0]
+    floor: {color: [0.28, 0.28, 0.30], lines: parking}
+    boxes:                    # [x0, x1, y0, y1, z0, z1, kind]
+      - [-20.0, 20.0, 14.8, 15.0, 0.0, 2.2, wall]
+      - [-20.0, -19.8, -15.0, 15.0, 0.0, 1.0, curb]
+      - [12.0, 20.0, 6.0, 15.0, 0.0, 3.5, building]
+      - [-6.0, -5.8, -6.0, -5.8, 0.0, 6.0, pole]
+      - [6.0, 6.2, -6.0, -5.8, 0.0, 6.0, pole]
+      - [-6.0, -5.8, 6.0, 6.2, 0.0, 6.0, pole]
+    rows_of_cars: [{y: -9.0, x0: -16.0, x1: 10.0, facing: 90}, {y: 0.0, x0: -16.0, x1: 10.0, facing: -90}, {y: 3.0, x0: -16.0, x1: 10.0, facing: 90}]
+    cameras:
+      - {name: pk_north, label: "Parking north", pos: [0.0, 14.5, 5.0], look: [0.0, 2.0, 0.0]}
+      - {name: pk_entrance, label: "Parking entrance", pos: [-19.5, -14.5, 4.5], look: [-8.0, -5.0, 0.0]}
+      - {name: pk_building, label: "Building door", pos: [11.8, 5.8, 3.2], look: [4.0, -1.0, 0.0]}
+    zones:
+      restricted: [[12.0, 2.0], [18.0, 2.0], [18.0, 5.8], [12.0, 5.8]]        # loading bay of the building
+  lobby:
+    size: [20.0, 14.0]
+    floor: {color: [0.78, 0.76, 0.72], lines: none}
+    boxes:
+      - [-10.0, 10.0, 6.8, 7.0, 0.0, 4.0, wall]
+      - [-10.0, -9.8, -7.0, 7.0, 0.0, 4.0, wall]
+      - [9.8, 10.0, -7.0, 7.0, 0.0, 4.0, wall]
+      - [-10.0, -3.0, -7.0, -6.8, 0.0, 4.0, glass]
+      - [3.0, 10.0, -7.0, -6.8, 0.0, 4.0, glass]
+      - [-2.0, 2.0, 3.0, 4.0, 0.0, 1.1, desk]
+      - [-6.0, -5.4, -1.0, -0.4, 0.0, 4.0, pillar]
+      - [5.4, 6.0, -1.0, -0.4, 0.0, 4.0, pillar]
+      - [-9.6, -7.0, -4.0, -2.0, 0.0, 0.45, seating]
+      - [7.5, 9.6, 2.0, 5.5, 0.0, 0.45, seating]
+      - [6.0, 9.8, 6.0, 6.8, 0.0, 2.2, gates]
+    cameras:
+      - {name: lb_entrance, label: "Lobby entrance", pos: [9.5, 6.5, 3.6], look: [0.0, -4.0, 0.0]}
+      - {name: lb_desk, label: "Reception", pos: [-9.5, -6.5, 3.4], look: [0.0, 2.5, 0.0]}
+      - {name: lb_gates, label: "Security gates", pos: [-9.5, 6.5, 3.5], look: [6.0, 4.5, 0.0]}
+    zones:
+      restricted: [[6.0, 5.2], [9.8, 5.2], [9.8, 6.8], [6.0, 6.8]]            # behind the security gates
+      loiter: [[-3.0, -6.8], [3.0, -6.8], [3.0, -3.0], [-3.0, -3.0]]          # in front of the doors
+
+# ── key poses of the humanoid actors (Unitree G1 joints, radians; joints not named keep the standing pose) ─────────
+poses:
+  crouch: {left_hip_pitch: -1.95, left_knee: 2.35, left_ankle_pitch: -0.62, right_hip_pitch: -1.95, right_knee: 2.35, right_ankle_pitch: -0.62,
+           left_hip_roll: 0.15, right_hip_roll: -0.15, waist_pitch: 0.4, left_shoulder_pitch: -0.7, right_shoulder_pitch: -0.7, left_elbow: 0.9, right_elbow: 0.9}
+  bend: {left_hip_pitch: -1.45, left_knee: 0.45, left_ankle_pitch: -0.05, right_hip_pitch: -1.45, right_knee: 0.45, right_ankle_pitch: -0.05,
+         waist_pitch: 0.5, left_shoulder_pitch: -0.5, right_shoulder_pitch: -0.5, left_elbow: 0.2, right_elbow: 0.2}
+  sit_floor: {left_hip_pitch: -1.45, left_knee: 0.35, left_ankle_pitch: 0.1, right_hip_pitch: -1.45, right_knee: 0.35, right_ankle_pitch: 0.1,
+              left_hip_roll: 0.12, right_hip_roll: -0.12, waist_pitch: -0.1, left_shoulder_pitch: 0.5, right_shoulder_pitch: 0.5, left_elbow: 0.15, right_elbow: 0.15}
+  kneel: {left_hip_pitch: -0.2, left_knee: 2.2, left_ankle_pitch: 0.4, right_hip_pitch: -1.6, right_knee: 1.6, right_ankle_pitch: -0.2,
+          waist_pitch: 0.2, left_shoulder_pitch: -0.4, right_shoulder_pitch: -0.4}
+  reach_up: {left_shoulder_pitch: -2.6, right_shoulder_pitch: -2.6, left_elbow: 0.2, right_elbow: 0.2}
+
+# ── what actors can wear (a shape on a body part, local metres; `part` is head or torso) ──────────────────────────────────
+attire:
+  hard_hat:   {part: head, shape: ellipsoid, size: [0.12, 0.115, 0.07], offset: [0.0, 0.0, 0.065], brim: 0.015, colors: [[0.97, 0.85, 0.05], [0.95, 0.95, 0.95], [0.9, 0.3, 0.05], [0.1, 0.3, 0.8]]}
+  beanie:     {part: head, shape: ellipsoid, size: [0.10, 0.10, 0.07], offset: [0.0, 0.0, 0.05], colors: [[0.1, 0.1, 0.12], [0.55, 0.1, 0.1], [0.2, 0.35, 0.25]]}
+  cap:        {part: head, shape: ellipsoid, size: [0.10, 0.10, 0.05], offset: [0.02, 0.0, 0.06], brim: 0.06, colors: [[0.1, 0.15, 0.4], [0.9, 0.9, 0.9], [0.8, 0.1, 0.1]]}
+  hood:       {part: head, shape: ellipsoid, size: [0.115, 0.115, 0.11], offset: [-0.01, 0.0, 0.02], colors: [[0.3, 0.3, 0.32], [0.1, 0.1, 0.1]]}
+  hi_vis_vest: {part: torso, shape: vest, colors: [[0.97, 0.88, 0.08], [0.98, 0.45, 0.06]], stripes: [0.85, 0.87, 0.85]}
+  yellow_shirt: {part: torso, shape: shirt, colors: [[0.95, 0.85, 0.15], [0.98, 0.55, 0.12]]}      # a look-alike of the vest, no stripes
+
+# ── things in the scene ────────────────────────────────────────────────────────────────────────────────────────────
+props:
+  bag:        {shape: box, size: [0.40, 0.18, 0.30], handle: true, colors: [[0.08, 0.08, 0.1], [0.25, 0.15, 0.08], [0.1, 0.2, 0.45]]}
+  suitcase:   {shape: box, size: [0.45, 0.25, 0.62], handle: true, wheels: true, colors: [[0.1, 0.1, 0.12], [0.45, 0.05, 0.08], [0.2, 0.25, 0.3]]}
+  carton:     {shape: box, size: [0.40, 0.30, 0.28], colors: [[0.70, 0.55, 0.35]]}
+  forklift:   {shape: forklift, size: [2.4, 1.2, 2.2], colors: [[0.95, 0.70, 0.05], [0.9, 0.35, 0.05]], speed: [1.0, 2.5]}
+  fire:       {shape: flames, size: [0.6, 1.4], emissive: true, colors: [[1.0, 0.55, 0.1], [1.0, 0.8, 0.2]], light: [1.0, 0.5, 0.15]}
+  smoke:      {shape: plume, size: [1.2, 3.0], alpha: [0.35, 0.65], colors: [[0.25, 0.25, 0.26], [0.45, 0.45, 0.46]]}
+  steam:      {shape: plume, size: [0.5, 1.5], alpha: [0.15, 0.3], colors: [[0.95, 0.95, 0.97]]}
+  fog:        {shape: plume, size: [5.0, 2.0], alpha: [0.08, 0.15], colors: [[0.85, 0.86, 0.88]]}
+  orange_light: {shape: lamp, size: [0.15, 0.15], emissive: true, colors: [[1.0, 0.5, 0.08]], light: [1.0, 0.45, 0.1], blink: 1.0}
+  orange_reflection: {shape: puddle, size: [1.2, 0.5], emissive: true, alpha: [0.5, 0.8], colors: [[1.0, 0.55, 0.15]]}
+  spill:      {shape: puddle, size: [1.4, 1.0], glossy: true, alpha: [0.75, 0.95], colors: [[0.22, 0.20, 0.16], [0.35, 0.33, 0.30], [0.55, 0.45, 0.10]]}
+  shadow_patch: {shape: puddle, size: [1.6, 0.9], alpha: [0.35, 0.6], colors: [[0.05, 0.05, 0.06]]}
+  wet_sheen:  {shape: puddle, size: [2.0, 0.6], glossy: true, alpha: [0.15, 0.3], colors: [[0.85, 0.88, 0.95]]}
+
+# ── the events ─────────────────────────────────────────────────────────────────────────────────────────────────────
+events:
+
+  - name: person
+    description: Every person, whatever they do. The base class the rules and the other person events build on.
+    kind: detector
+    task: box
+    classes:
+      - {name: person, from: person, box: person, alarm: false, teacher: {detect: "person", coco: [person]}}
+    recipe:
+      environments: [warehouse, parking_lot, lobby]
+      positives: [{action: walk, weight: 2}, {action: stand, weight: 1}, {action: carry_box, weight: 1}]
+      hard_negatives: [{spawn: [carton, carton, bag], action: none, weight: 1}]
+    prompts:
+      positives: ["{view}, in the {environment} {time}, {people} walking", "{view}, in the {environment} {time}, a worker carrying a box"]
+      hard_negatives: ["{view}, the empty {environment} {time}, boxes and bags on the floor, nobody there"]
+    real_data: {name: none yet, license: "", class_map: {}, use: optional}
+    target: {metric: recall, at_least: 0.90}
+
+  - name: person_fallen
+    description: A person lying on the floor after a fall. Must not fire on people crouching, sitting on the floor, kneeling or bending down.
+    kind: detector
+    task: box                 # or pose: the keypoints come from the simulator as well
+    classes:
+      - {name: person_fallen, from: person, box: person, when: "head_z < 0.45 or (head_vz < -1.2 and head_z < 0.9)",
+         teacher: {detect: "person", shape: "w > 0.8 * h", check: "Is this person lying on the floor?", expect: yes}}
+    recipe:
+      environments: [warehouse, lobby, parking_lot]
+      positives:
+        - {action: "fall:forward", weight: 1}
+        - {action: "fall:backward", weight: 1}
+        - {action: "fall:sideways", weight: 1}
+        - {action: "fall:trip", weight: 1}
+        - {action: "fall:collapse", weight: 1}
+      hard_negatives:
+        - {action: "pose:crouch", weight: 1}
+        - {action: "pose:sit_floor", weight: 1}
+        - {action: "pose:bend", spawn: [carton], weight: 1}
+        - {action: "pose:kneel", weight: 1}
+      timing: {at: [1.0, 3.0], hold: [1.5, 3.0], get_up: 0.5}
+    prompts:
+      positives:
+        - "{view}, in the {environment} {time}, a worker trips and falls to the floor {where}, {conditions}"
+        - "{view}, in the {environment} {time}, a person collapses and lies still on the floor, {conditions}"
+        - "{view}, in the {environment} {time}, a man slips and falls backwards, {conditions}"
+      hard_negatives:
+        - "{view}, in the {environment} {time}, a worker crouches down to look at a pallet, {conditions}"
+        - "{view}, in the {environment} {time}, a person sits on the floor against the wall, {conditions}"
+        - "{view}, in the {environment} {time}, a worker bends down to pick up a box, {conditions}"
+    real_data:
+      name: CAUCAFall
+      url: "https://data.mendeley.com/datasets/7w7fccy7ky/5"
+      license: CC BY 4.0
+      format: yolo
+      names: [fall, nofall]          # check class_ids_by_scenario.csv after the first conversion
+      class_map: {fall: person_fallen, nofall: person}
+      groups: {regex: "Subject[._ ]?0*(\\d+)", test: [8, 9, 10], val: [7]}     # split by subject: nobody is in two splits
+      hard_negative_scenarios: [sitting, kneeling, pick]
+    target: {metric: recall, at_least: 0.90}
+
+  - name: fire_smoke
+    description: Open flames and smoke. Must not fire on steam, fog, orange lights or their reflections.
+    kind: detector
+    task: box
+    classes:
+      - {name: fire, from: "prop:fire", box: prop, teacher: {detect: "fire. flames"}}
+      - {name: smoke, from: "prop:smoke", box: prop, teacher: {detect: "smoke"}}
+    recipe:
+      environments: [warehouse, parking_lot, lobby]
+      positives: [{spawn: [fire], weight: 1}, {spawn: [fire, smoke], weight: 2}, {spawn: [smoke], weight: 1}]
+      hard_negatives: [{spawn: [steam], weight: 1}, {spawn: [fog], weight: 1}, {spawn: [orange_light], weight: 1}, {spawn: [orange_light, orange_reflection], weight: 1}]
+      timing: {grow_s: [1.0, 3.0]}
+    prompts:
+      positives:
+        - "{view}, in the {environment} {time}, a small fire breaks out next to a stack of pallets, flames and dark smoke, {conditions}"
+        - "{view}, in the {environment} {time}, grey smoke rises from a corner, {conditions}"
+      hard_negatives:
+        - "{view}, in the {environment} {time}, white steam rising from a vent, {conditions}"
+        - "{view}, in the {environment} {time}, a flashing orange warning light, its reflection on the floor, {conditions}"
+        - "{view}, in the {environment} {time}, light fog in the air, {conditions}"
+    real_data: {name: D-Fire, url: "https://github.com/gaiasd/DFireDataset", license: check before download, format: yolo, names: [smoke, fire],
+                class_map: {fire: fire, smoke: smoke}, split: own}
+    target: {metric: recall, at_least: 0.90}
+    note: Rendered flames and smoke are simple shapes; text-to-video and real data are expected to matter more here.
+
+  - name: missing_ppe
+    description: No hard hat on the head, or no high-visibility vest. Must not be fooled by caps, beanies, hoods or a yellow shirt.
+    kind: detector
+    task: box
+    classes:
+      - {name: head_no_hard_hat, from: person, box: head, when: "not wears('hard_hat')",
+         teacher: {detect: "head", check: "Is this head covered by a hard hat (a safety helmet)?", expect: no}}
+      - {name: head_hard_hat, from: person, box: head, alarm: false, when: "wears('hard_hat')",
+         teacher: {detect: "head", check: "Is this head covered by a hard hat (a safety helmet)?", expect: yes}}
+      - {name: person_no_vest, from: person, box: person, when: "not wears('hi_vis_vest')",
+         teacher: {detect: "person", check: "Is this person wearing a high-visibility safety vest with reflective stripes?", expect: no}}
+    recipe:
+      environments: [warehouse, parking_lot]
+      actors: {attire: {hard_hat: 0.5, hi_vis_vest: 0.5}}
+      positives:
+        - {action: walk, attire: {hard_hat: 0.0}, weight: 1}
+        - {action: carry_box, attire: {hi_vis_vest: 0.0}, weight: 1}
+      hard_negatives:
+        - {action: walk, attire: {hard_hat: 0.0, beanie: 1.0}, weight: 1}
+        - {action: walk, attire: {hard_hat: 0.0, cap: 1.0}, weight: 1}
+        - {action: walk, attire: {hard_hat: 0.0, hood: 1.0}, weight: 1}
+        - {action: walk, attire: {hi_vis_vest: 0.0, yellow_shirt: 1.0}, weight: 1}
+    prompts:
+      positives: ["{view}, in the {environment} {time}, a worker without a hard hat walks between the racks, {conditions}"]
+      hard_negatives: ["{view}, in the {environment} {time}, a worker in a beanie and a yellow jacket walks past, {conditions}"]
+    real_data: {name: SHWD (Safety Helmet Wearing Dataset), url: "https://github.com/njvisionpower/Safety-Helmet-Wearing-Dataset", license: check before download,
+                format: voc, class_map: {hat: head_hard_hat, person: head_no_hard_hat}, split: random, test_share: 0.2, val_share: 0.1}
+    target: {metric: recall, at_least: 0.90}
+
+  - name: bags_and_boxes
+    description: Bags, suitcases and boxes, as the objects the abandoned-object rule follows.
+    kind: detector
+    task: box
+    classes:
+      - {name: bag, from: "prop:bag", box: prop, teacher: {detect: "bag. backpack. handbag", coco: [backpack, handbag]}}
+      - {name: suitcase, from: "prop:suitcase", box: prop, teacher: {detect: "suitcase", coco: [suitcase]}}
+    recipe:
+      environments: [lobby, parking_lot, warehouse]
+      positives: [{action: leave_object, spawn: [bag], weight: 1}, {action: leave_object, spawn: [suitcase], weight: 1}, {action: stay_with_object, spawn: [bag], weight: 1}]
+      hard_negatives: [{spawn: [carton], action: walk, weight: 1}]
+    prompts:
+      positives: ["{view}, in the {environment} {time}, a person puts down a black backpack and walks away, {conditions}"]
+      hard_negatives: ["{view}, in the {environment} {time}, a person stands next to their suitcase, {conditions}"]
+    target: {metric: recall, at_least: 0.85}
+
+  - name: abandoned_object
+    description: A bag or suitcase left with nobody within 3 m for more than 20 s. Must not fire when the owner stays next to it.
+    kind: rule
+    uses: [bag, suitcase, person]
+    rule: {type: unattended, objects: [bag, suitcase], owner_radius_m: 3.0, seconds: 20, still_px: 6}
+    recipe: {positives: [{action: leave_object, spawn: [bag]}], hard_negatives: [{action: stay_with_object, spawn: [bag]}], clip_seconds: 30}
+    target: {metric: recall, at_least: 0.90}
+
+  - name: forklift
+    description: Forklift trucks, for the proximity rule.
+    kind: detector
+    task: box
+    classes:
+      - {name: forklift, from: "prop:forklift", box: prop, teacher: {detect: "forklift"}}
+    recipe:
+      environments: [warehouse, parking_lot]
+      positives: [{spawn: [forklift], action: walk, weight: 1}]
+      hard_negatives: [{spawn: [carton, carton], action: carry_box, weight: 1}]
+    prompts:
+      positives: ["{view}, in the {environment} {time}, a forklift drives down the aisle carrying a pallet, {conditions}"]
+      hard_negatives: ["{view}, in the {environment} {time}, a pallet jack and stacked pallets, {conditions}"]
+    target: {metric: recall, at_least: 0.90}
+
+  - name: person_near_forklift
+    description: A person within 2 m of a moving forklift.
+    kind: rule
+    uses: [person, forklift]
+    rule: {type: proximity, a: person, b: forklift, distance_m: 2.0, b_moving: true, person_height_m: 1.7}
+    recipe: {positives: [{spawn: [forklift], action: walk, near: forklift}], hard_negatives: [{spawn: [forklift], action: walk, far: forklift}]}
+    target: {metric: recall, at_least: 0.90}
+
+  - name: liquid_spill
+    description: A liquid spill on the floor, as a mask. Must not fire on shadows or wet-looking reflections.
+    kind: detector
+    task: segment
+    classes:
+      - {name: spill, from: "prop:spill", box: prop,
+         teacher: {detect: "liquid puddle on the floor", check: "Is this a liquid spill on the floor (not a shadow or a reflection)?", expect: yes}}
+    recipe:
+      environments: [warehouse, lobby]
+      positives: [{spawn: [spill], weight: 1}, {spawn: [spill], action: walk, weight: 1}]
+      hard_negatives: [{spawn: [shadow_patch], weight: 1}, {spawn: [wet_sheen], weight: 1}]
+    prompts:
+      positives: ["{view}, in the {environment} {time}, a puddle of spilled oil on the floor, {conditions}"]
+      hard_negatives: ["{view}, in the {environment} {time}, a shadow on a polished floor, {conditions}"]
+    target: {metric: recall, at_least: 0.85}
+
+  - name: zone_intrusion
+    description: A person inside a restricted zone of the environment.
+    kind: rule
+    uses: [person]
+    rule: {type: zone, zone: restricted, objects: [person], seconds: 0}
+    recipe: {positives: [{action: enter_zone, zone: restricted}], hard_negatives: [{action: walk, avoid_zone: restricted}]}
+    target: {metric: recall, at_least: 0.95}
+
+  - name: loitering
+    description: A person staying more than 30 s in a watched zone.
+    kind: rule
+    uses: [person]
+    rule: {type: dwell, zone: loiter, objects: [person], seconds: 30}
+    recipe: {positives: [{action: loiter, zone: loiter}], hard_negatives: [{action: walk, through_zone: loiter}], clip_seconds: 45}
+    target: {metric: recall, at_least: 0.90}

@@ -2,13 +2,25 @@
 ![Synthetic data factory for vision AI](assets/cover.jpg)
 <!-- /esasim: cover -->
 
+<div align="center">
+
+<!-- Banner: upload a picture named banner.png under Data › Readme pictures; it shows here. -->
+
 # Synthetic data factory for vision AI
 
-A reusable pipeline that fine-tunes a small **YOLO26** detector to recognise any set of events you define, using synthetic CCTV data (**3D rendering** and/or **text-to-video**) plus optional **real** data. For every run it answers one question with numbers: *does the synthetic data improve detection on real footage?* The answer comes as recall, precision and **false alarms per camera per day**, broken down by event, condition and data source.
+**A reusable pipeline that fine-tunes a small YOLO26 detector on any set of events defined in a catalog, from synthetic data (3D rendering and/or text-to-video) plus optional real data, and reports whether the synthetic data helps on real footage: recall, precision and false alarms per camera per day, by event, condition and data source.**
+
+![type](https://img.shields.io/badge/type-Computer%20vision-blue) ![language](https://img.shields.io/badge/language-Python-3776AB) ![runs on](https://img.shields.io/badge/runs%20on-NVIDIA%20GPU-6f42c1) ![model](https://img.shields.io/badge/model-YOLO26-orange) ![status](https://img.shields.io/badge/status-in%20build%20%C2%B7%20no%20results%20yet-lightgrey) [![made with](https://img.shields.io/badge/made%20with-EsaSim-0b7285)](https://esacode.com/)
+
+</div>
+
+## Overview
 
 Everything event-specific lives in one file: the **event catalog** (`assets/catalog/catalog.yaml`). The blocks are generic. To add an event, you add a catalog entry; you don't build new flows.
 
-> **Status (4 Dec 2026):** the catalog, the simulator, the prompt builder, the auto-labeller, the merge/split, training, evaluation, rules and export blocks are being written. The catalog check, the simulator and the prompt builder have been tested outside EsaSim. **Nothing has run on the workspace's workers yet, so there are no results.** The [Latest results](#latest-results) section will fill in after the first runs.
+For every run the pipeline answers one question with numbers: *does the synthetic data improve detection on real footage?*
+
+> **Status (4 Dec 2026):** flow 1 (Event catalog) is built; flows 2–8 are being built. The catalog check, the simulator and the prompt builder have been tested outside EsaSim. **Nothing has run on the workspace's workers yet, so there are no results.** The [Latest results](#latest-results) section will fill in after the first runs.
 
 ---
 
@@ -33,33 +45,27 @@ Everything event-specific lives in one file: the **event catalog** (`assets/cata
 
 ## How it works
 
-```
-                       ┌──────────────────────────┐
-                       │  Event catalog (YAML)    │  events · classes · look-alikes · recipes
-                       │  assets/catalog/         │  prompts · randomization · real data · targets
-                       └────────────┬─────────────┘
-                                    │ catalog.json (checked, resolved, versioned)
-          ┌─────────────────────────┼──────────────────────────┐
-          ▼                         ▼                          ▼
-   Scene simulator           Prompt builder ─► Text to video ─► Auto-labeller        Real data
-   (MuJoCo, G1 actors,        (templates +        (Wan, Kandinsky,   (Grounding DINO /      (CAUCAFall, SHWD,
-    exact labels)              vocabulary)         HunyuanVideo…)     SAM 3 + Qwen3-VL)      D-Fire … mapped)
-          │                                                            │                       │
-          └──────────────────────────┬─────────────────────────────────┴───────────────────────┘
-                                     ▼
-                 Curation (quality · duplicates · embeddings) ─► Merge and split by clip
-                                     │            train · val · test_synthetic · test_real · rules
-                                     ▼
-                 Fine-tune YOLO26: variants A real only · B +rendered · C +text-to-video · D +both · E synthetic only
-                                     ▼
-                 Evaluate (per event × variant) ─► Rules + live test ─► Export (ONNX, TensorRT INT8)
-```
+![The pipeline: catalog, three data sources, curation, five training variants, evaluation, rules, live test and deployment](assets/docs/pipeline.svg)
 
 Three principles hold throughout:
 
 - **Positives and hard negatives in equal amounts.** Every detector event has look-alikes that must *not* trigger it: crouching vs fallen, steam vs smoke, a beanie vs a hard hat, a shadow vs a spill. They are generated as deliberately as the positives, and the evaluation measures how often each one fools the detector.
 - **Split by clip, never by frame.** Neighbouring frames are near-copies, so all frames of a clip go to the same split. Real test data sits in `test_real`, which no training variant ever reads.
 - **The catalog's version travels with everything.** Every frame, model and result records the catalog version it came from (version number plus a hash of the text).
+
+### What the rendered data looks like
+
+Frames below come from the Scene simulator: tested on a CPU while this README was being written, not yet run on the workspace's workers. Each event's positive is on the left, a zoom on its exact labels in the middle, and the look-alike that must **not** trigger it on the right.
+
+![Examples of rendered frames per event: person fallen, fire, bags, forklift, liquid spill; each with a zoom on the labels and a look-alike](assets/docs/events_rendered.webp)
+
+The same scenes under the randomized conditions. Day, night infrared with the camera's own illuminator, haze with lens flare, and night under sodium lamps:
+
+![The same kind of scenes by day, at night in infrared, in haze with glare, and at night under sodium lamps](assets/docs/conditions.webp)
+
+The warehouse from above, with its four CCTV cameras, what each one sees, and the floor zones the rules use:
+
+![Plan of the warehouse: racking, docks, mezzanine, the four cameras with their fields of view, and the restricted and forklift-lane zones](assets/docs/warehouse_plan.webp)
 
 ---
 
@@ -352,7 +358,7 @@ New blocks are workspace blocks (`My blocks`) and contain no event-specific code
 | Evaluate | per event × variant, conditions, hard negatives, cost, errors, rules, recommendation |
 | Live test | detector plus rules on a webcam or video, alerts and event log |
 | Export | ONNX, TensorRT INT8, size, latency, accuracy lost, streams per GPU |
-| Gallery (view) | frames with labels, filterable by event, class, source and condition |
+| Labelled frame gallery (view) | frames with labels, filterable by event, class, source and condition |
 
 Reused as they are: **Text to video** (*Text to video* project), **Image quality check**, **Embed images**, **Find duplicates**, **Embedding map**, **Image previews** (*Data curation*), **Download files**, **Project assets**, **3D view**, **Images**, **Chart**, **Table**, **Text**, **Telemetry**. The warehouse layout is the one in *Spot Mini · Autonomous Warehouse Security*, and the G1 model is the one in the *Humanoid* block.
 
@@ -372,12 +378,45 @@ An [EsaSim](https://esacode.com/) project of the workspace Gianluca De Novi's wo
 
 ### Blueprints in this repository
 
-None yet.
+- [1 · Event catalog](blueprints/1-event-catalog.json) · 5 blocks
+- [2 · Scene and cameras](blueprints/2-scene-and-cameras.json) · 9 blocks
+- [3 · Generate](blueprints/3-generate.json) · 13 blocks
+- [4 · Curate](blueprints/4-curate.json) · 15 blocks
+- [5 · Fine-tune](blueprints/5-fine-tune.json) · 9 blocks
+- [6 · Evaluate](blueprints/6-evaluate.json) · 8 blocks
+- [7 · Rules and live test](blueprints/7-rules-and-live-test.json) · 8 blocks
+- [8 · Deploy check](blueprints/8-deploy-check.json) · 5 blocks
+
+### Workspace blocks it uses
+
+- [Event catalog](blocks/ws-event-catalog-2) · version 1
+- [Catalog editor](blocks/ws-catalog-editor) · version 1
+- [Scene simulator](blocks/ws-scene-simulator) · version 1
+- [Camera picture](blocks/ws-camera-picture) · version 1
+- [Labelled frame gallery](blocks/ws-labelled-frame-gallery) · version 1
+- [Generation plan](blocks/ws-generation-plan-2) · version 1
+- [Prompt builder](blocks/ws-prompt-builder) · version 1
+- [Text to video (skippable)](blocks/ws-text-to-video-skippable) · version 2
+- [Auto-labeller](blocks/ws-auto-labeller) · version 1
+- [Real data](blocks/ws-real-data) · version 1
+- [Merge and split](blocks/ws-merge-and-split) · version 1
+- [Fine-tune YOLO26](blocks/ws-fine-tune-yolo26) · version 1
+- [Evaluate](blocks/ws-evaluate) · version 1
+- [Live test](blocks/ws-live-test) · version 1
+- [Export and deploy check](blocks/ws-export-and-deploy-check) · version 1
 
 ### Assets
 
 The files the project's views draw with (3D models, textures, sounds), in [assets/](assets/):
 
+- [catalog/catalog.yaml](assets/catalog/catalog.yaml) · 23 KB
 - [covers/284507ef-766c-400e-89cc-7a2022649f3a.webp](assets/covers/284507ef-766c-400e-89cc-7a2022649f3a.webp) · 168 KB
+- [docs/conditions.webp](assets/docs/conditions.webp) · 18 KB
+- [docs/events_rendered.webp](assets/docs/events_rendered.webp) · 26 KB
+- [docs/pipeline.svg](assets/docs/pipeline.svg) · 5.5 KB
+- [docs/warehouse_plan.webp](assets/docs/warehouse_plan.webp) · 11 KB
+- [textures/esacode-logo.png](assets/textures/esacode-logo.png) · 25 KB
+
+The data the blueprints read (vf-render, vf-t2v, vf-real-raw, vf-dataset) stays in EsaSim.
 
 Keys pasted in blocks (secret settings) are not saved here, nor are the team and the results of runs.

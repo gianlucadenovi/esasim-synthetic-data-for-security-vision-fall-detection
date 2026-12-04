@@ -1,0 +1,83 @@
+{
+    "id": "ws-prompt-builder",
+    "version": "1",
+    "name": "Prompt builder",
+    "category": "My blocks",
+    "icon": "text",
+    "side": "backend",
+    "customizable": true,
+    "summary": "Text-to-video prompts for the catalog's events (positives and hard negatives) from its templates and vocabulary",
+    "help": "Wire the Event catalog and the Generation plan in, and Prompts into the Text to video (skippable) block. With the plan's source = render the table is empty and no video is made. Its metrics give the expected GPU-hours before anything runs.",
+    "inputs": [
+        {
+            "id": "catalog",
+            "label": "Catalog",
+            "type": "files",
+            "formats": [
+                "json",
+                "yaml"
+            ]
+        },
+        {
+            "id": "plan",
+            "label": "Plan",
+            "type": "files",
+            "optional": true,
+            "formats": [
+                "json"
+            ]
+        }
+    ],
+    "outputs": [
+        {
+            "id": "prompts",
+            "label": "Prompts",
+            "type": "table",
+            "formats": [
+                "csv"
+            ]
+        },
+        {
+            "id": "metrics",
+            "label": "Estimate",
+            "type": "metrics",
+            "formats": [
+                "json"
+            ]
+        }
+    ],
+    "params": [
+        {
+            "key": "frames_per_event",
+            "label": "Frames per event (without a plan)",
+            "type": "number",
+            "default": 50
+        },
+        {
+            "key": "seconds",
+            "label": "Clip seconds (without a plan)",
+            "type": "number",
+            "default": 5
+        },
+        {
+            "key": "expected_kept",
+            "label": "Expected share of clips kept",
+            "type": "number",
+            "default": 0.65,
+            "min": 0.1,
+            "max": 1
+        },
+        {
+            "key": "seed",
+            "label": "Seed (without a plan)",
+            "type": "number",
+            "default": 1
+        }
+    ],
+    "hardware": [
+        "cpu"
+    ],
+    "esasim": {
+        "version": 1
+    }
+}

@@ -1,0 +1,141 @@
+{
+    "esasim": {
+        "kind": "blueprint",
+        "flow_id": 188
+    },
+    "name": "8 · Deploy check",
+    "description": "ONNX and TensorRT INT8 export: size, latency on GPU and CPU, accuracy lost to INT8, streams per GPU",
+    "published_version": 0,
+    "updated": "2026-12-04 19:59:24",
+    "graph": {
+        "nodes": [
+            {
+                "id": "models",
+                "type": "project-assets",
+                "x": -200,
+                "y": 0,
+                "params": {
+                    "files": "models/*"
+                },
+                "title": "Trained models (assets/models)"
+            },
+            {
+                "id": "data",
+                "type": "dataset",
+                "x": -200,
+                "y": 160,
+                "params": {
+                    "dataset": "79",
+                    "version": "latest",
+                    "pattern": "*"
+                },
+                "title": "Curated dataset (vf-dataset)"
+            },
+            {
+                "id": "export",
+                "type": "ws-export-and-deploy-check",
+                "x": 280,
+                "y": 60,
+                "params": {
+                    "model": "D_box.pt",
+                    "imgsz": 640,
+                    "runs": 200,
+                    "headroom": 0.6,
+                    "install_tensorrt": false
+                },
+                "title": "Export and deploy check",
+                "keep": {
+                    "folder": "results/deploy",
+                    "ports": [
+                        "table",
+                        "latency"
+                    ]
+                }
+            },
+            {
+                "id": "table",
+                "type": "table-view",
+                "x": 760,
+                "y": -60,
+                "params": [],
+                "title": "Deployment: size, latency, accuracy lost, streams per GPU"
+            },
+            {
+                "id": "latency",
+                "type": "chart",
+                "x": 760,
+                "y": 140,
+                "params": {
+                    "kind": "bar",
+                    "x": "runtime",
+                    "y": "ms_per_frame",
+                    "title": "ms per frame"
+                },
+                "title": "Latency per frame (ms)"
+            }
+        ],
+        "edges": [
+            {
+                "id": "models.files>export.models",
+                "from": {
+                    "node": "models",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "export",
+                    "port": "models"
+                }
+            },
+            {
+                "id": "data.files>export.dataset",
+                "from": {
+                    "node": "data",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "export",
+                    "port": "dataset"
+                }
+            },
+            {
+                "id": "export.table>table.data",
+                "from": {
+                    "node": "export",
+                    "port": "table"
+                },
+                "to": {
+                    "node": "table",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "export.latency>latency.data",
+                "from": {
+                    "node": "export",
+                    "port": "latency"
+                },
+                "to": {
+                    "node": "latency",
+                    "port": "data"
+                }
+            }
+        ],
+        "notes": [],
+        "dash": {
+            "items": {
+                "table": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 6,
+                    "h": 7
+                },
+                "latency": {
+                    "x": 6,
+                    "y": 7,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        }
+    }
+}

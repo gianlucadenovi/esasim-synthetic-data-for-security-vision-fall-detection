@@ -1,0 +1,169 @@
+{
+    "esasim": {
+        "kind": "blueprint",
+        "flow_id": 187
+    },
+    "name": "7 · Rules and live test",
+    "description": "The best model plus the catalog's rules on your webcam, a video file or a stream, with live alerts and an event log",
+    "published_version": 0,
+    "updated": "2026-12-04 19:59:10",
+    "graph": {
+        "nodes": [
+            {
+                "id": "assets",
+                "type": "project-assets",
+                "x": -340,
+                "y": 0,
+                "params": {
+                    "files": "catalog/catalog.yaml"
+                },
+                "title": "Catalog file"
+            },
+            {
+                "id": "catalog",
+                "type": "ws-event-catalog-2",
+                "x": 40,
+                "y": 20,
+                "params": {
+                    "events": "all"
+                },
+                "title": "Event catalog"
+            },
+            {
+                "id": "models",
+                "type": "project-assets",
+                "x": 40,
+                "y": 180,
+                "params": {
+                    "files": "models/*"
+                },
+                "title": "Trained models (assets/models)"
+            },
+            {
+                "id": "webcam",
+                "type": "camera-view",
+                "x": -320,
+                "y": 342,
+                "params": {
+                    "channel": "camera",
+                    "fps": 2,
+                    "width": 960
+                },
+                "title": "Your camera"
+            },
+            {
+                "id": "live",
+                "type": "ws-live-test",
+                "x": 520,
+                "y": 80,
+                "params": {
+                    "feed": "Browser camera",
+                    "channel": "camera",
+                    "model": "D_box.pt",
+                    "confidence": 0.35,
+                    "fps": 2,
+                    "minutes": 10
+                },
+                "title": "Live test (detector + rules)"
+            },
+            {
+                "id": "picture",
+                "type": "ws-camera-picture",
+                "x": 980,
+                "y": 180,
+                "params": {
+                    "channel": "live"
+                },
+                "title": "Detections and alerts, live"
+            },
+            {
+                "id": "alerts",
+                "type": "table-view",
+                "x": 980,
+                "y": 380,
+                "params": [],
+                "title": "Alerts as they start"
+            },
+            {
+                "id": "log",
+                "type": "table-view",
+                "x": 1000,
+                "y": -22,
+                "params": [],
+                "title": "Event log"
+            }
+        ],
+        "edges": [
+            {
+                "id": "assets.files>catalog.catalog",
+                "from": {
+                    "node": "assets",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "catalog",
+                    "port": "catalog"
+                }
+            },
+            {
+                "id": "catalog.catalog>live.catalog",
+                "from": {
+                    "node": "catalog",
+                    "port": "catalog"
+                },
+                "to": {
+                    "node": "live",
+                    "port": "catalog"
+                }
+            },
+            {
+                "id": "models.files>live.models",
+                "from": {
+                    "node": "models",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "live",
+                    "port": "models"
+                }
+            },
+            {
+                "id": "live.telemetry>picture.images",
+                "from": {
+                    "node": "live",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "picture",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "live.telemetry>alerts.data",
+                "from": {
+                    "node": "live",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "alerts",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "live.log>log.data",
+                "from": {
+                    "node": "live",
+                    "port": "log"
+                },
+                "to": {
+                    "node": "log",
+                    "port": "data"
+                }
+            }
+        ],
+        "notes": [],
+        "dash": {
+            "items": []
+        }
+    }
+}

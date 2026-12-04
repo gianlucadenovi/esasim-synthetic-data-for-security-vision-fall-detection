@@ -1,0 +1,176 @@
+{
+    "id": "ws-auto-labeller",
+    "version": "1",
+    "name": "Auto-labeller",
+    "category": "My blocks",
+    "icon": "sparkles",
+    "side": "backend",
+    "customizable": true,
+    "summary": "Labels generated videos for the catalog's classes: frames at 2 fps, an open-vocabulary teacher, VLM checks, and a quality filter that says why it drops clips",
+    "help": "Wire the Text to video block's Videos and Table, the Prompt builder's Prompts and the Event catalog in. Teacher: Grounding DINO (base or tiny), SAM 3 (gated: ask for access on Hugging Face first) or YOLO26x as the fallback. Checks with Qwen3-VL. Heads and faces are blurred in the saved frames. With no videos (source render) it makes nothing.",
+    "inputs": [
+        {
+            "id": "videos",
+            "label": "Videos",
+            "type": "files",
+            "optional": true,
+            "formats": [
+                "mp4"
+            ]
+        },
+        {
+            "id": "table",
+            "label": "Videos table",
+            "type": "table",
+            "optional": true,
+            "formats": [
+                "csv"
+            ]
+        },
+        {
+            "id": "prompts",
+            "label": "Prompts",
+            "type": "table",
+            "optional": true,
+            "formats": [
+                "csv"
+            ]
+        },
+        {
+            "id": "catalog",
+            "label": "Catalog",
+            "type": "files",
+            "formats": [
+                "json",
+                "yaml"
+            ]
+        }
+    ],
+    "outputs": [
+        {
+            "id": "frames",
+            "label": "Frames and labels",
+            "type": "files",
+            "formats": [
+                "jpg",
+                "txt",
+                "jsonl"
+            ]
+        },
+        {
+            "id": "previews",
+            "label": "Previews",
+            "type": "files",
+            "formats": [
+                "jpg",
+                "jsonl"
+            ]
+        },
+        {
+            "id": "table",
+            "label": "Clips kept or dropped",
+            "type": "table",
+            "formats": [
+                "csv"
+            ]
+        },
+        {
+            "id": "metrics",
+            "label": "Metrics",
+            "type": "metrics",
+            "formats": [
+                "json"
+            ]
+        }
+    ],
+    "params": [
+        {
+            "key": "teacher",
+            "label": "Teacher",
+            "type": "select",
+            "default": "Grounding DINO base",
+            "options": [
+                "Grounding DINO base",
+                "Grounding DINO tiny",
+                "SAM 3",
+                "YOLO26x (COCO)"
+            ]
+        },
+        {
+            "key": "vlm",
+            "label": "Checks (vision-language model)",
+            "type": "select",
+            "default": "Qwen3-VL 2B Instruct",
+            "options": [
+                "Qwen3-VL 2B Instruct",
+                "Qwen3-VL 4B Instruct",
+                "none"
+            ]
+        },
+        {
+            "key": "vlm_quant",
+            "label": "VLM precision",
+            "type": "select",
+            "default": "none",
+            "options": [
+                "none",
+                "4-bit"
+            ]
+        },
+        {
+            "key": "fps",
+            "label": "Frames per second",
+            "type": "number",
+            "default": 2
+        },
+        {
+            "key": "box_threshold",
+            "label": "Box threshold",
+            "type": "number",
+            "default": 0.35
+        },
+        {
+            "key": "text_threshold",
+            "label": "Text threshold",
+            "type": "number",
+            "default": 0.25
+        },
+        {
+            "key": "min_confidence",
+            "label": "Drop clips with a mean score under",
+            "type": "number",
+            "default": 0.4
+        },
+        {
+            "key": "flicker_max",
+            "label": "Drop clips whose brightness jumps more than",
+            "type": "number",
+            "default": 18
+        },
+        {
+            "key": "accelerator",
+            "label": "Accelerator",
+            "type": "select",
+            "default": "auto",
+            "options": [
+                "auto",
+                "CPU"
+            ]
+        }
+    ],
+    "hardware": [
+        "cpu",
+        "nvidia"
+    ],
+    "packages": [
+        "torch",
+        "transformers>=4.57",
+        "ultralytics>=8.4.0",
+        "opencv-python-headless",
+        "pillow",
+        "accelerate"
+    ],
+    "esasim": {
+        "version": 1
+    }
+}

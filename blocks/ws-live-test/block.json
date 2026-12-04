@@ -1,0 +1,138 @@
+{
+    "id": "ws-live-test",
+    "version": "1",
+    "name": "Live test",
+    "category": "My blocks",
+    "icon": "eye",
+    "side": "backend",
+    "customizable": true,
+    "summary": "The best box model plus the catalog's rules on a webcam, a video file or a stream: annotated live picture, alerts and an event log",
+    "help": "Feed: Browser camera (wire a Camera view into the flow; it sends frames on channel camera), Video file (wire a video in) or Stream URL. Live channels: live (annotated picture) and alerts. Zones: one line per zone, name: x y; x y; ... with x, y between 0 and 1.",
+    "inputs": [
+        {
+            "id": "models",
+            "label": "Models and cards",
+            "type": "files",
+            "many": true,
+            "formats": [
+                "pt",
+                "json"
+            ]
+        },
+        {
+            "id": "catalog",
+            "label": "Catalog",
+            "type": "files",
+            "formats": [
+                "json",
+                "yaml"
+            ]
+        },
+        {
+            "id": "video",
+            "label": "Video file",
+            "type": "files",
+            "optional": true,
+            "formats": [
+                "mp4",
+                "mov",
+                "avi",
+                "mkv",
+                "webm"
+            ]
+        }
+    ],
+    "outputs": [
+        {
+            "id": "log",
+            "label": "Event log",
+            "type": "table",
+            "formats": [
+                "csv"
+            ]
+        },
+        {
+            "id": "alerts",
+            "label": "Alert frames",
+            "type": "files",
+            "formats": [
+                "jpg"
+            ]
+        }
+    ],
+    "params": [
+        {
+            "key": "feed",
+            "label": "Feed",
+            "type": "select",
+            "default": "Browser camera",
+            "options": [
+                "Browser camera",
+                "Video file",
+                "Stream URL"
+            ]
+        },
+        {
+            "key": "url",
+            "label": "Stream URL or camera index",
+            "type": "text",
+            "default": "0"
+        },
+        {
+            "key": "channel",
+            "label": "Browser camera channel",
+            "type": "text",
+            "default": "camera"
+        },
+        {
+            "key": "model",
+            "label": "Model file",
+            "type": "text",
+            "default": "D_box.pt",
+            "help": "A *_box.pt in assets/models; the first one if not found"
+        },
+        {
+            "key": "confidence",
+            "label": "Confidence (operating point)",
+            "type": "number",
+            "default": 0.35
+        },
+        {
+            "key": "rules",
+            "label": "Rules (empty = all)",
+            "type": "text",
+            "default": ""
+        },
+        {
+            "key": "zones",
+            "label": "Zones (image fractions)",
+            "type": "textarea",
+            "default": "restricted: 0.55 0.55; 0.95 0.55; 0.95 0.98; 0.55 0.98\nloiter: 0.05 0.5; 0.45 0.5; 0.45 0.98; 0.05 0.98"
+        },
+        {
+            "key": "fps",
+            "label": "Frames per second",
+            "type": "number",
+            "default": 2
+        },
+        {
+            "key": "minutes",
+            "label": "Stop after (minutes)",
+            "type": "number",
+            "default": 10
+        }
+    ],
+    "hardware": [
+        "cpu",
+        "nvidia"
+    ],
+    "packages": [
+        "torch",
+        "ultralytics>=8.4.0",
+        "opencv-python-headless",
+        "numpy"
+    ],
+    "esasim": {
+        "version": 1
+    }
+}

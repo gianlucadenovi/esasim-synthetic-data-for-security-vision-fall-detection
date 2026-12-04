@@ -1,0 +1,238 @@
+{
+    "esasim": {
+        "kind": "blueprint",
+        "flow_id": 182
+    },
+    "name": "2 · Scene and cameras",
+    "description": "A demo clip in one environment: every CCTV camera live in a grid, and a top-down 3D view of where they hang",
+    "published_version": 0,
+    "updated": "2026-12-04 19:54:40",
+    "graph": {
+        "nodes": [
+            {
+                "id": "assets",
+                "type": "project-assets",
+                "x": -100,
+                "y": 0,
+                "params": {
+                    "files": "catalog/catalog.yaml"
+                },
+                "title": "Catalog file"
+            },
+            {
+                "id": "catalog",
+                "type": "ws-event-catalog-2",
+                "x": 240,
+                "y": 0,
+                "params": {
+                    "events": "all"
+                },
+                "title": "Event catalog"
+            },
+            {
+                "id": "sim",
+                "type": "ws-scene-simulator",
+                "x": 540,
+                "y": 0,
+                "params": {
+                    "mode": "Preview",
+                    "environment": "warehouse",
+                    "width": 960,
+                    "height": 540
+                },
+                "title": "Scene simulator (preview)"
+            },
+            {
+                "id": "cam1",
+                "type": "ws-camera-picture",
+                "x": 980,
+                "y": -100,
+                "params": {
+                    "channel": "cam1"
+                },
+                "title": "Camera 1"
+            },
+            {
+                "id": "cam2",
+                "type": "ws-camera-picture",
+                "x": 1280,
+                "y": 40,
+                "params": {
+                    "channel": "cam2"
+                },
+                "title": "Camera 2"
+            },
+            {
+                "id": "cam3",
+                "type": "ws-camera-picture",
+                "x": 980,
+                "y": 400,
+                "params": {
+                    "channel": "cam3"
+                },
+                "title": "Camera 3"
+            },
+            {
+                "id": "cam4",
+                "type": "ws-camera-picture",
+                "x": 1280,
+                "y": 249,
+                "params": {
+                    "channel": "cam4"
+                },
+                "title": "Camera 4"
+            },
+            {
+                "id": "top",
+                "type": "viewer-3d",
+                "x": 1012,
+                "y": -320,
+                "params": {
+                    "environment": "studio"
+                },
+                "title": "Cameras seen from above"
+            },
+            {
+                "id": "stills",
+                "type": "ws-labelled-frame-gallery",
+                "x": 1012,
+                "y": -520,
+                "params": {
+                    "size": "large"
+                },
+                "title": "Each camera's view, labelled"
+            }
+        ],
+        "edges": [
+            {
+                "id": "assets.files>catalog.catalog",
+                "from": {
+                    "node": "assets",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "catalog",
+                    "port": "catalog"
+                }
+            },
+            {
+                "id": "catalog.catalog>sim.catalog",
+                "from": {
+                    "node": "catalog",
+                    "port": "catalog"
+                },
+                "to": {
+                    "node": "sim",
+                    "port": "catalog"
+                }
+            },
+            {
+                "id": "sim.telemetry>cam1.images",
+                "from": {
+                    "node": "sim",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "cam1",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "sim.telemetry>cam2.images",
+                "from": {
+                    "node": "sim",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "cam2",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "sim.telemetry>cam3.images",
+                "from": {
+                    "node": "sim",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "cam3",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "sim.telemetry>cam4.images",
+                "from": {
+                    "node": "sim",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "cam4",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "sim.scene>top.scene",
+                "from": {
+                    "node": "sim",
+                    "port": "scene"
+                },
+                "to": {
+                    "node": "top",
+                    "port": "scene"
+                }
+            },
+            {
+                "id": "sim.previews>stills.images",
+                "from": {
+                    "node": "sim",
+                    "port": "previews"
+                },
+                "to": {
+                    "node": "stills",
+                    "port": "images"
+                }
+            }
+        ],
+        "notes": [],
+        "dash": {
+            "items": {
+                "cam1": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 6,
+                    "h": 7
+                },
+                "cam2": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 6,
+                    "h": 7
+                },
+                "cam3": {
+                    "x": 0,
+                    "y": 7,
+                    "w": 6,
+                    "h": 7
+                },
+                "cam4": {
+                    "x": 6,
+                    "y": 7,
+                    "w": 6,
+                    "h": 7
+                },
+                "top": {
+                    "x": 0,
+                    "y": 14,
+                    "w": 12,
+                    "h": 12
+                },
+                "stills": {
+                    "x": 0,
+                    "y": 26,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        }
+    }
+}

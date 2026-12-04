@@ -10,6 +10,131 @@
     "cover": "upload",
     "cover_file": "assets/cover.jpg",
     "readme": "README.md",
-    "blueprints": [],
-    "blocks": []
+    "blueprints": [
+        {
+            "name": "1 · Event catalog",
+            "file": "blueprints/1-event-catalog.json",
+            "published_version": 0,
+            "nodes": 5
+        },
+        {
+            "name": "2 · Scene and cameras",
+            "file": "blueprints/2-scene-and-cameras.json",
+            "published_version": 0,
+            "nodes": 9
+        },
+        {
+            "name": "3 · Generate",
+            "file": "blueprints/3-generate.json",
+            "published_version": 0,
+            "nodes": 13
+        },
+        {
+            "name": "4 · Curate",
+            "file": "blueprints/4-curate.json",
+            "published_version": 0,
+            "nodes": 15
+        },
+        {
+            "name": "5 · Fine-tune",
+            "file": "blueprints/5-fine-tune.json",
+            "published_version": 0,
+            "nodes": 9
+        },
+        {
+            "name": "6 · Evaluate",
+            "file": "blueprints/6-evaluate.json",
+            "published_version": 0,
+            "nodes": 8
+        },
+        {
+            "name": "7 · Rules and live test",
+            "file": "blueprints/7-rules-and-live-test.json",
+            "published_version": 0,
+            "nodes": 8
+        },
+        {
+            "name": "8 · Deploy check",
+            "file": "blueprints/8-deploy-check.json",
+            "published_version": 0,
+            "nodes": 5
+        }
+    ],
+    "blocks": [
+        {
+            "id": "ws-event-catalog-2",
+            "version": 1,
+            "name": "Event catalog"
+        },
+        {
+            "id": "ws-catalog-editor",
+            "version": 1,
+            "name": "Catalog editor"
+        },
+        {
+            "id": "ws-scene-simulator",
+            "version": 1,
+            "name": "Scene simulator"
+        },
+        {
+            "id": "ws-camera-picture",
+            "version": 1,
+            "name": "Camera picture"
+        },
+        {
+            "id": "ws-labelled-frame-gallery",
+            "version": 1,
+            "name": "Labelled frame gallery"
+        },
+        {
+            "id": "ws-generation-plan-2",
+            "version": 1,
+            "name": "Generation plan"
+        },
+        {
+            "id": "ws-prompt-builder",
+            "version": 1,
+            "name": "Prompt builder"
+        },
+        {
+            "id": "ws-text-to-video-skippable",
+            "version": 2,
+            "name": "Text to video (skippable)"
+        },
+        {
+            "id": "ws-auto-labeller",
+            "version": 1,
+            "name": "Auto-labeller"
+        },
+        {
+            "id": "ws-real-data",
+            "version": 1,
+            "name": "Real data"
+        },
+        {
+            "id": "ws-merge-and-split",
+            "version": 1,
+            "name": "Merge and split"
+        },
+        {
+            "id": "ws-fine-tune-yolo26",
+            "version": 1,
+            "name": "Fine-tune YOLO26"
+        },
+        {
+            "id": "ws-evaluate",
+            "version": 1,
+            "name": "Evaluate"
+        },
+        {
+            "id": "ws-live-test",
+            "version": 1,
+            "name": "Live test"
+        },
+        {
+            "id": "ws-export-and-deploy-check",
+            "version": 1,
+            "name": "Export and deploy check"
+        }
+    ]
 }

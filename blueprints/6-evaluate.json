@@ -1,0 +1,187 @@
+{
+    "esasim": {
+        "kind": "blueprint",
+        "flow_id": 186
+    },
+    "name": "6 · Evaluate",
+    "description": "Every event × variant on real test footage (or synthetic, marked): recall, precision, mAP, false alarms per camera per day, conditions, hard negatives, cost; rules; recommended source mix",
+    "published_version": 0,
+    "updated": "2026-12-04 19:58:49",
+    "graph": {
+        "nodes": [
+            {
+                "id": "data",
+                "type": "dataset",
+                "x": -200,
+                "y": -40,
+                "params": {
+                    "dataset": "79",
+                    "version": "latest",
+                    "pattern": "*"
+                },
+                "title": "Curated dataset (vf-dataset)"
+            },
+            {
+                "id": "models",
+                "type": "project-assets",
+                "x": -200,
+                "y": 168,
+                "params": {
+                    "files": "models/*"
+                },
+                "title": "Trained models (assets/models)"
+            },
+            {
+                "id": "eval",
+                "type": "ws-evaluate",
+                "x": 200,
+                "y": 60,
+                "params": {
+                    "persistence": 2,
+                    "fps": 2,
+                    "iou": 0.5
+                },
+                "title": "Evaluate",
+                "keep": {
+                    "folder": "results",
+                    "ports": [
+                        "report",
+                        "tables"
+                    ]
+                }
+            },
+            {
+                "id": "summary",
+                "type": "table-view",
+                "x": 800,
+                "y": -360,
+                "params": [],
+                "title": "Summary: event × variant (recall, precision, mAP, false alarms/day, test set)"
+            },
+            {
+                "id": "fa_chart",
+                "type": "chart",
+                "x": 800,
+                "y": -140,
+                "params": {
+                    "kind": "bar",
+                    "x": "variant",
+                    "y": "false_alarms_per_camera_day",
+                    "title": "false alarms / camera / day"
+                },
+                "title": "False alarms per camera per day, by variant"
+            },
+            {
+                "id": "rec",
+                "type": "text-view",
+                "x": 800,
+                "y": 116,
+                "params": [],
+                "title": "Recommendation (cheapest source mix per event)"
+            },
+            {
+                "id": "fixed",
+                "type": "image-view",
+                "x": 800,
+                "y": 309,
+                "params": {
+                    "size": "medium"
+                },
+                "title": "Errors fixed against A (real only)"
+            },
+            {
+                "id": "left",
+                "type": "image-view",
+                "x": 800,
+                "y": 520,
+                "params": {
+                    "size": "medium"
+                },
+                "title": "Errors left"
+            }
+        ],
+        "edges": [
+            {
+                "id": "data.files>eval.dataset",
+                "from": {
+                    "node": "data",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "eval",
+                    "port": "dataset"
+                }
+            },
+            {
+                "id": "models.files>eval.models",
+                "from": {
+                    "node": "models",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "eval",
+                    "port": "models"
+                }
+            },
+            {
+                "id": "eval.tables>summary.data",
+                "from": {
+                    "node": "eval",
+                    "port": "tables"
+                },
+                "to": {
+                    "node": "summary",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "eval.tables>fa_chart.data",
+                "from": {
+                    "node": "eval",
+                    "port": "tables"
+                },
+                "to": {
+                    "node": "fa_chart",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "eval.report>rec.text",
+                "from": {
+                    "node": "eval",
+                    "port": "report"
+                },
+                "to": {
+                    "node": "rec",
+                    "port": "text"
+                }
+            },
+            {
+                "id": "eval.errors_fixed>fixed.images",
+                "from": {
+                    "node": "eval",
+                    "port": "errors_fixed"
+                },
+                "to": {
+                    "node": "fixed",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "eval.errors_left>left.images",
+                "from": {
+                    "node": "eval",
+                    "port": "errors_left"
+                },
+                "to": {
+                    "node": "left",
+                    "port": "images"
+                }
+            }
+        ],
+        "notes": [],
+        "dash": {
+            "items": []
+        }
+    }
+}

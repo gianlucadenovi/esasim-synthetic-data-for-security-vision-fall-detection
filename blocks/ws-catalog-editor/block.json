@@ -1,0 +1,52 @@
+{
+    "id": "ws-catalog-editor",
+    "version": "1",
+    "name": "Catalog editor",
+    "category": "My blocks",
+    "icon": "pen",
+    "side": "frontend",
+    "customizable": true,
+    "summary": "Edit the event catalog (YAML) and check and save it with the Event catalog block",
+    "help": "Wire the Event catalog block's Catalog and Report outputs in. \"Check and save\" starts a run of the flow with the text as the catalog block's Catalog text; when the catalog is valid it is kept in the project's assets, otherwise the problems are listed. Set \"Catalog node\" to the id of the Event catalog node.",
+    "inputs": [
+        {
+            "id": "catalog",
+            "label": "Catalog",
+            "type": "files",
+            "formats": [
+                "yaml",
+                "json"
+            ]
+        },
+        {
+            "id": "report",
+            "label": "Check report",
+            "type": "text",
+            "optional": true,
+            "formats": [
+                "md"
+            ]
+        }
+    ],
+    "outputs": [],
+    "params": [
+        {
+            "key": "catalog_node",
+            "label": "Catalog node",
+            "type": "text",
+            "default": "catalog",
+            "help": "Id of the Event catalog node in this flow"
+        }
+    ],
+    "view": {
+        "w": 6,
+        "h": 7,
+        "resize": "both"
+    },
+    "permissions": [
+        "run"
+    ],
+    "esasim": {
+        "version": 1
+    }
+}

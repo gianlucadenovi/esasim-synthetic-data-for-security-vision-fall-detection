@@ -1,0 +1,85 @@
+{
+    "id": "ws-real-data",
+    "version": "1",
+    "name": "Real data",
+    "category": "My blocks",
+    "icon": "folder",
+    "side": "backend",
+    "customizable": true,
+    "summary": "A public dataset turned into the catalog's classes (by the event's real_data), split without leakage, heads and faces blurred",
+    "help": "Wire the downloaded dataset's files (a Dataset block) and the Event catalog in; Event is the catalog event whose real_data describes it. Read class_ids_by_scenario.csv after the first run to confirm the class mapping. Test frames are marked for test_real, which no model trains on.",
+    "inputs": [
+        {
+            "id": "files",
+            "label": "Dataset files",
+            "type": "files",
+            "many": true
+        },
+        {
+            "id": "catalog",
+            "label": "Catalog",
+            "type": "files",
+            "formats": [
+                "json",
+                "yaml"
+            ]
+        }
+    ],
+    "outputs": [
+        {
+            "id": "frames",
+            "label": "Frames and labels",
+            "type": "files",
+            "formats": [
+                "jpg",
+                "txt",
+                "jsonl"
+            ]
+        },
+        {
+            "id": "report",
+            "label": "Report",
+            "type": "table",
+            "formats": [
+                "csv",
+                "json"
+            ]
+        }
+    ],
+    "params": [
+        {
+            "key": "event",
+            "label": "Event",
+            "type": "text",
+            "default": "person_fallen"
+        },
+        {
+            "key": "max_images",
+            "label": "At most (images, 0 = all)",
+            "type": "number",
+            "default": 0
+        },
+        {
+            "key": "blur_faces",
+            "label": "Blur faces OpenCV finds",
+            "type": "bool",
+            "default": true
+        },
+        {
+            "key": "seed",
+            "label": "Seed",
+            "type": "number",
+            "default": 1
+        }
+    ],
+    "hardware": [
+        "cpu"
+    ],
+    "packages": [
+        "opencv-python-headless",
+        "pyyaml"
+    ],
+    "esasim": {
+        "version": 1
+    }
+}

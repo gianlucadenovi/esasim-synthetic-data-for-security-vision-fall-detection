@@ -1,0 +1,47 @@
+{
+    "id": "ws-labelled-frame-gallery",
+    "version": "1",
+    "name": "Labelled frame gallery",
+    "category": "My blocks",
+    "icon": "image",
+    "side": "frontend",
+    "customizable": true,
+    "summary": "Frames with their labels drawn, filterable by event, class, source and condition",
+    "help": "Wire in the Previews of the Scene simulator, the Auto-labeller or the Real data block (images plus previews/gallery.jsonl). Click a frame to open it large with its metadata.",
+    "inputs": [
+        {
+            "id": "images",
+            "label": "Previews",
+            "type": "files",
+            "many": true,
+            "formats": [
+                "jpg",
+                "png",
+                "webp",
+                "jsonl"
+            ]
+        }
+    ],
+    "outputs": [],
+    "params": [
+        {
+            "key": "size",
+            "label": "Tile size",
+            "type": "select",
+            "default": "medium",
+            "options": [
+                "small",
+                "medium",
+                "large"
+            ]
+        }
+    ],
+    "view": {
+        "w": 6,
+        "h": 7,
+        "resize": "both"
+    },
+    "esasim": {
+        "version": 1
+    }
+}

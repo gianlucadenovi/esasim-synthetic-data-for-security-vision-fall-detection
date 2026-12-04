@@ -1,0 +1,396 @@
+{
+    "esasim": {
+        "kind": "blueprint",
+        "flow_id": 183
+    },
+    "name": "3 · Generate",
+    "description": "The generation plan turned into rendered and/or text-to-video clips, labelled, as frames at 2 fps in YOLO format",
+    "published_version": 0,
+    "updated": "2026-12-04 19:55:49",
+    "graph": {
+        "nodes": [
+            {
+                "id": "assets",
+                "type": "project-assets",
+                "x": -220,
+                "y": -40,
+                "params": {
+                    "files": "catalog/catalog.yaml"
+                },
+                "title": "Catalog file"
+            },
+            {
+                "id": "catalog",
+                "type": "ws-event-catalog-2",
+                "x": 140,
+                "y": -49,
+                "params": {
+                    "events": "all"
+                },
+                "title": "Event catalog"
+            },
+            {
+                "id": "plan",
+                "type": "ws-generation-plan-2",
+                "x": 140,
+                "y": 319,
+                "params": {
+                    "source": "render",
+                    "frames_render": 1500,
+                    "frames_t2v": 50,
+                    "scale": 0.1,
+                    "seed": 1
+                },
+                "title": "Generation plan"
+            },
+            {
+                "id": "sim",
+                "type": "ws-scene-simulator",
+                "x": 660,
+                "y": -398,
+                "params": {
+                    "mode": "Generate",
+                    "width": 960,
+                    "height": 540
+                },
+                "title": "Scene simulator",
+                "dest": {
+                    "location": 9,
+                    "name": "vf-render",
+                    "folder": "",
+                    "live": true,
+                    "move": false,
+                    "ports": [
+                        "frames"
+                    ]
+                }
+            },
+            {
+                "id": "prompts",
+                "type": "ws-prompt-builder",
+                "x": 500,
+                "y": 295,
+                "params": {
+                    "expected_kept": 0.65
+                },
+                "title": "Prompt builder"
+            },
+            {
+                "id": "t2v",
+                "type": "ws-text-to-video-skippable",
+                "x": 880,
+                "y": 119,
+                "params": {
+                    "model": "Wan 2.1 · 1.3B · 480p (small, GPU 8 GB)",
+                    "quality": "small (opens in the dashboard)",
+                    "stream": "stills only",
+                    "token": ""
+                },
+                "title": "Text to video"
+            },
+            {
+                "id": "label",
+                "type": "ws-auto-labeller",
+                "x": 1280,
+                "y": 400,
+                "params": {
+                    "teacher": "Grounding DINO base",
+                    "vlm": "Qwen3-VL 2B Instruct"
+                },
+                "title": "Auto-labeller",
+                "dest": {
+                    "location": 9,
+                    "name": "vf-t2v",
+                    "folder": "",
+                    "live": true,
+                    "move": false,
+                    "ports": [
+                        "frames"
+                    ]
+                }
+            },
+            {
+                "id": "gallery",
+                "type": "ws-labelled-frame-gallery",
+                "x": 1588,
+                "y": -500,
+                "params": {
+                    "size": "medium"
+                },
+                "title": "Gallery (event, class, source, condition)"
+            },
+            {
+                "id": "live",
+                "type": "ws-camera-picture",
+                "x": 1588,
+                "y": -260,
+                "params": {
+                    "channel": "frame"
+                },
+                "title": "Frame being rendered"
+            },
+            {
+                "id": "render_classes",
+                "type": "table-view",
+                "x": 1588,
+                "y": -40,
+                "params": [],
+                "title": "Rendered labels per class"
+            },
+            {
+                "id": "clips",
+                "type": "table-view",
+                "x": 2000,
+                "y": 380,
+                "params": [],
+                "title": "Video clips kept or dropped, and why"
+            },
+            {
+                "id": "estimate",
+                "type": "text-view",
+                "x": 880,
+                "y": 640,
+                "params": [],
+                "title": "Text-to-video estimate (GPU-hours)"
+            },
+            {
+                "id": "render_cost",
+                "type": "text-view",
+                "x": 1588,
+                "y": 141,
+                "params": [],
+                "title": "Rendering cost"
+            }
+        ],
+        "edges": [
+            {
+                "id": "assets.files>catalog.catalog",
+                "from": {
+                    "node": "assets",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "catalog",
+                    "port": "catalog"
+                }
+            },
+            {
+                "id": "catalog.catalog>sim.catalog",
+                "from": {
+                    "node": "catalog",
+                    "port": "catalog"
+                },
+                "to": {
+                    "node": "sim",
+                    "port": "catalog"
+                }
+            },
+            {
+                "id": "plan.plan>sim.plan",
+                "from": {
+                    "node": "plan",
+                    "port": "plan"
+                },
+                "to": {
+                    "node": "sim",
+                    "port": "plan"
+                }
+            },
+            {
+                "id": "catalog.catalog>prompts.catalog",
+                "from": {
+                    "node": "catalog",
+                    "port": "catalog"
+                },
+                "to": {
+                    "node": "prompts",
+                    "port": "catalog"
+                }
+            },
+            {
+                "id": "plan.plan>prompts.plan",
+                "from": {
+                    "node": "plan",
+                    "port": "plan"
+                },
+                "to": {
+                    "node": "prompts",
+                    "port": "plan"
+                }
+            },
+            {
+                "id": "prompts.prompts>t2v.prompts",
+                "from": {
+                    "node": "prompts",
+                    "port": "prompts"
+                },
+                "to": {
+                    "node": "t2v",
+                    "port": "prompts"
+                }
+            },
+            {
+                "id": "t2v.videos>label.videos",
+                "from": {
+                    "node": "t2v",
+                    "port": "videos"
+                },
+                "to": {
+                    "node": "label",
+                    "port": "videos"
+                }
+            },
+            {
+                "id": "t2v.table>label.table",
+                "from": {
+                    "node": "t2v",
+                    "port": "table"
+                },
+                "to": {
+                    "node": "label",
+                    "port": "table"
+                }
+            },
+            {
+                "id": "prompts.prompts>label.prompts",
+                "from": {
+                    "node": "prompts",
+                    "port": "prompts"
+                },
+                "to": {
+                    "node": "label",
+                    "port": "prompts"
+                }
+            },
+            {
+                "id": "catalog.catalog>label.catalog",
+                "from": {
+                    "node": "catalog",
+                    "port": "catalog"
+                },
+                "to": {
+                    "node": "label",
+                    "port": "catalog"
+                }
+            },
+            {
+                "id": "sim.previews>gallery.images",
+                "from": {
+                    "node": "sim",
+                    "port": "previews"
+                },
+                "to": {
+                    "node": "gallery",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "label.previews>gallery.images",
+                "from": {
+                    "node": "label",
+                    "port": "previews"
+                },
+                "to": {
+                    "node": "gallery",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "sim.telemetry>live.images",
+                "from": {
+                    "node": "sim",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "live",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "sim.table>render_classes.data",
+                "from": {
+                    "node": "sim",
+                    "port": "table"
+                },
+                "to": {
+                    "node": "render_classes",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "label.table>clips.data",
+                "from": {
+                    "node": "label",
+                    "port": "table"
+                },
+                "to": {
+                    "node": "clips",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "prompts.metrics>estimate.text",
+                "from": {
+                    "node": "prompts",
+                    "port": "metrics"
+                },
+                "to": {
+                    "node": "estimate",
+                    "port": "text"
+                }
+            },
+            {
+                "id": "sim.metrics>render_cost.text",
+                "from": {
+                    "node": "sim",
+                    "port": "metrics"
+                },
+                "to": {
+                    "node": "render_cost",
+                    "port": "text"
+                }
+            }
+        ],
+        "notes": [],
+        "dash": {
+            "items": {
+                "gallery": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 6,
+                    "h": 7
+                },
+                "live": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 6,
+                    "h": 7
+                },
+                "render_classes": {
+                    "x": 0,
+                    "y": 7,
+                    "w": 6,
+                    "h": 7
+                },
+                "clips": {
+                    "x": 6,
+                    "y": 7,
+                    "w": 6,
+                    "h": 7
+                },
+                "estimate": {
+                    "x": 0,
+                    "y": 14,
+                    "w": 6,
+                    "h": 7
+                },
+                "render_cost": {
+                    "x": 6,
+                    "y": 14,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,119 @@
+{
+    "id": "ws-fine-tune-yolo26",
+    "version": "1",
+    "name": "Fine-tune YOLO26",
+    "category": "My blocks",
+    "icon": "brain",
+    "side": "backend",
+    "customizable": true,
+    "summary": "Fine-tunes YOLO26 (n, s or m) on one data variant (real / +render / +t2v / +both / synthetic only), one model per task, saved with a model card",
+    "help": "Wire the Merge and split dataset in. Same seed and settings across variants so they compare. Live values on telemetry channel train (losses, mAP50, mAP50-95, precision, recall). Each model is saved with a card: catalog version, classes, sources and frame counts, settings, hash of the training files. The test splits are never read.",
+    "inputs": [
+        {
+            "id": "dataset",
+            "label": "Dataset",
+            "type": "files",
+            "many": true
+        }
+    ],
+    "outputs": [
+        {
+            "id": "model",
+            "label": "Model and card",
+            "type": "files",
+            "formats": [
+                "pt",
+                "json"
+            ]
+        },
+        {
+            "id": "curve",
+            "label": "Summary",
+            "type": "table",
+            "formats": [
+                "csv"
+            ]
+        }
+    ],
+    "params": [
+        {
+            "key": "variant",
+            "label": "Variant",
+            "type": "select",
+            "default": "D · real + both",
+            "options": [
+                "A · real only",
+                "B · real + rendered",
+                "C · real + text-to-video",
+                "D · real + both",
+                "E · synthetic only",
+                "Custom"
+            ]
+        },
+        {
+            "key": "sources",
+            "label": "Sources (Custom)",
+            "type": "text",
+            "default": "",
+            "help": "real, render, t2v separated by commas"
+        },
+        {
+            "key": "size",
+            "label": "Model size",
+            "type": "select",
+            "default": "n",
+            "options": [
+                "n",
+                "s",
+                "m"
+            ]
+        },
+        {
+            "key": "epochs",
+            "label": "Epochs",
+            "type": "number",
+            "default": 60
+        },
+        {
+            "key": "imgsz",
+            "label": "Image size",
+            "type": "number",
+            "default": 640
+        },
+        {
+            "key": "batch",
+            "label": "Batch",
+            "type": "number",
+            "default": 16
+        },
+        {
+            "key": "patience",
+            "label": "Early stop patience (0 = off)",
+            "type": "number",
+            "default": 0
+        },
+        {
+            "key": "workers",
+            "label": "Data loader workers",
+            "type": "number",
+            "default": 4
+        },
+        {
+            "key": "seed",
+            "label": "Seed",
+            "type": "number",
+            "default": 0
+        }
+    ],
+    "hardware": [
+        "cpu",
+        "nvidia"
+    ],
+    "packages": [
+        "torch",
+        "ultralytics>=8.4.0"
+    ],
+    "esasim": {
+        "version": 1
+    }
+}

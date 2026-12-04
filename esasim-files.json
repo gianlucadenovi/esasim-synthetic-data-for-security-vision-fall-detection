@@ -7,12 +7,54 @@
     "datasets": [],
     "assets": [
         {
+            "path": "catalog/catalog.yaml",
+            "size": 23226,
+            "sha256": "a5ac6f83d19a2023c621a3a165a0d834ae434e790bfd3635959c3beb06f6b1ea",
+            "zip": "assets/catalog/catalog.yaml",
+            "in": "repo"
+        },
+        {
             "path": "covers/284507ef-766c-400e-89cc-7a2022649f3a.webp",
             "size": 172230,
             "sha256": "f495f250d27307b2526f91df48764beb6dd9c811f8ec20f746d677b3af258d08",
             "zip": "assets/covers/284507ef-766c-400e-89cc-7a2022649f3a.webp",
             "in": "repo"
+        },
+        {
+            "path": "docs/conditions.webp",
+            "size": 18062,
+            "sha256": "d841039f1fe3df9c9bafd56cab124ef908f671aa00e3c246c2355d8ba66ba449",
+            "zip": "assets/docs/conditions.webp",
+            "in": "repo"
+        },
+        {
+            "path": "docs/events_rendered.webp",
+            "size": 26752,
+            "sha256": "0eb18820b6a22c4296583b44d9ad82c1749d01df61e252a31a734cbfe88edbb3",
+            "zip": "assets/docs/events_rendered.webp",
+            "in": "repo"
+        },
+        {
+            "path": "docs/pipeline.svg",
+            "size": 5640,
+            "sha256": "6ea871ba7fd936fe5883fa5e03ed54c2a419f5ca4b9742e0d75cffb7c17ffecc",
+            "zip": "assets/docs/pipeline.svg",
+            "in": "repo"
+        },
+        {
+            "path": "docs/warehouse_plan.webp",
+            "size": 11618,
+            "sha256": "008815c493c0721a00c51c837f30a86ba09d9f4e10c6c04e0800172ae4d64c35",
+            "zip": "assets/docs/warehouse_plan.webp",
+            "in": "repo"
+        },
+        {
+            "path": "textures/esacode-logo.png",
+            "size": 25614,
+            "sha256": "5165bee68f3a011323761eb87cfae64a9f5076c092c6f27f2627a1a1820c1091",
+            "zip": "assets/textures/esacode-logo.png",
+            "in": "repo"
         }
     ],
-    "saved": "2026-12-04T19:10:49+00:00"
+    "saved": "2026-12-04T20:00:49+00:00"
 }

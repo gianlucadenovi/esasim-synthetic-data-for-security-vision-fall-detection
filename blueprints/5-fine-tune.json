@@ -1,0 +1,393 @@
+{
+    "esasim": {
+        "kind": "blueprint",
+        "flow_id": 185
+    },
+    "name": "5 · Fine-tune",
+    "description": "YOLO26 variants A–E (real only, +rendered, +text-to-video, +both, synthetic only) with the same seed and settings; live curves; models kept in assets/models",
+    "published_version": 0,
+    "updated": "2026-12-04 19:58:04",
+    "graph": {
+        "nodes": [
+            {
+                "id": "data",
+                "type": "dataset",
+                "x": -220,
+                "y": 160,
+                "params": {
+                    "dataset": "79",
+                    "version": "latest",
+                    "pattern": "*"
+                },
+                "title": "Curated dataset (vf-dataset)"
+            },
+            {
+                "id": "A",
+                "type": "ws-fine-tune-yolo26",
+                "x": 300,
+                "y": -160,
+                "params": {
+                    "variant": "A · real only",
+                    "size": "n",
+                    "epochs": 60,
+                    "imgsz": 640,
+                    "batch": 16,
+                    "seed": 0
+                },
+                "title": "A · real only",
+                "keep": {
+                    "folder": "models",
+                    "ports": [
+                        "model"
+                    ]
+                }
+            },
+            {
+                "id": "B",
+                "type": "ws-fine-tune-yolo26",
+                "x": 300,
+                "y": 0,
+                "params": {
+                    "variant": "B · real + rendered",
+                    "size": "n",
+                    "epochs": 60,
+                    "imgsz": 640,
+                    "batch": 16,
+                    "seed": 0
+                },
+                "title": "B · real + rendered",
+                "keep": {
+                    "folder": "models",
+                    "ports": [
+                        "model"
+                    ]
+                }
+            },
+            {
+                "id": "C",
+                "type": "ws-fine-tune-yolo26",
+                "x": 300,
+                "y": 160,
+                "params": {
+                    "variant": "C · real + text-to-video",
+                    "size": "n",
+                    "epochs": 60,
+                    "imgsz": 640,
+                    "batch": 16,
+                    "seed": 0
+                },
+                "title": "C · real + text-to-video",
+                "keep": {
+                    "folder": "models",
+                    "ports": [
+                        "model"
+                    ]
+                }
+            },
+            {
+                "id": "D",
+                "type": "ws-fine-tune-yolo26",
+                "x": 300,
+                "y": 320,
+                "params": {
+                    "variant": "D · real + both",
+                    "size": "n",
+                    "epochs": 60,
+                    "imgsz": 640,
+                    "batch": 16,
+                    "seed": 0
+                },
+                "title": "D · real + both",
+                "keep": {
+                    "folder": "models",
+                    "ports": [
+                        "model"
+                    ]
+                }
+            },
+            {
+                "id": "E",
+                "type": "ws-fine-tune-yolo26",
+                "x": 300,
+                "y": 480,
+                "params": {
+                    "variant": "E · synthetic only",
+                    "size": "n",
+                    "epochs": 60,
+                    "imgsz": 640,
+                    "batch": 16,
+                    "seed": 0
+                },
+                "title": "E · synthetic only",
+                "keep": {
+                    "folder": "models",
+                    "ports": [
+                        "model"
+                    ]
+                }
+            },
+            {
+                "id": "map_chart",
+                "type": "chart",
+                "x": 860,
+                "y": -80,
+                "params": {
+                    "kind": "line",
+                    "x": "epoch",
+                    "y": "mAP50",
+                    "channel": "train",
+                    "title": "mAP50"
+                },
+                "title": "Validation mAP50 by epoch (all variants)"
+            },
+            {
+                "id": "loss_chart",
+                "type": "chart",
+                "x": 860,
+                "y": 180,
+                "params": {
+                    "kind": "line",
+                    "x": "epoch",
+                    "y": "box_loss",
+                    "channel": "train",
+                    "title": "box loss"
+                },
+                "title": "Box loss by epoch (all variants)"
+            },
+            {
+                "id": "summary",
+                "type": "table-view",
+                "x": 860,
+                "y": 440,
+                "params": [],
+                "title": "Training summary (frames, validation, mAP, minutes)"
+            }
+        ],
+        "edges": [
+            {
+                "id": "data.files>A.dataset",
+                "from": {
+                    "node": "data",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "A",
+                    "port": "dataset"
+                }
+            },
+            {
+                "id": "data.files>B.dataset",
+                "from": {
+                    "node": "data",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "B",
+                    "port": "dataset"
+                }
+            },
+            {
+                "id": "data.files>C.dataset",
+                "from": {
+                    "node": "data",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "C",
+                    "port": "dataset"
+                }
+            },
+            {
+                "id": "data.files>D.dataset",
+                "from": {
+                    "node": "data",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "D",
+                    "port": "dataset"
+                }
+            },
+            {
+                "id": "data.files>E.dataset",
+                "from": {
+                    "node": "data",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "E",
+                    "port": "dataset"
+                }
+            },
+            {
+                "id": "A.telemetry>map_chart.data",
+                "from": {
+                    "node": "A",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "map_chart",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "B.telemetry>map_chart.data",
+                "from": {
+                    "node": "B",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "map_chart",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "C.telemetry>map_chart.data",
+                "from": {
+                    "node": "C",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "map_chart",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "D.telemetry>map_chart.data",
+                "from": {
+                    "node": "D",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "map_chart",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "E.telemetry>map_chart.data",
+                "from": {
+                    "node": "E",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "map_chart",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "A.telemetry>loss_chart.data",
+                "from": {
+                    "node": "A",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "loss_chart",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "B.telemetry>loss_chart.data",
+                "from": {
+                    "node": "B",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "loss_chart",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "C.telemetry>loss_chart.data",
+                "from": {
+                    "node": "C",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "loss_chart",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "D.telemetry>loss_chart.data",
+                "from": {
+                    "node": "D",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "loss_chart",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "E.telemetry>loss_chart.data",
+                "from": {
+                    "node": "E",
+                    "port": "telemetry"
+                },
+                "to": {
+                    "node": "loss_chart",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "A.curve>summary.data",
+                "from": {
+                    "node": "A",
+                    "port": "curve"
+                },
+                "to": {
+                    "node": "summary",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "B.curve>summary.data",
+                "from": {
+                    "node": "B",
+                    "port": "curve"
+                },
+                "to": {
+                    "node": "summary",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "C.curve>summary.data",
+                "from": {
+                    "node": "C",
+                    "port": "curve"
+                },
+                "to": {
+                    "node": "summary",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "D.curve>summary.data",
+                "from": {
+                    "node": "D",
+                    "port": "curve"
+                },
+                "to": {
+                    "node": "summary",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "E.curve>summary.data",
+                "from": {
+                    "node": "E",
+                    "port": "curve"
+                },
+                "to": {
+                    "node": "summary",
+                    "port": "data"
+                }
+            }
+        ],
+        "notes": [],
+        "dash": {
+            "items": []
+        }
+    }
+}

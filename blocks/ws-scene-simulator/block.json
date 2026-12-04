@@ -1,0 +1,152 @@
+{
+    "id": "ws-scene-simulator",
+    "version": "1",
+    "name": "Scene simulator",
+    "category": "My blocks",
+    "icon": "camera",
+    "side": "backend",
+    "customizable": true,
+    "summary": "Synthetic CCTV clips of the catalog's events in MuJoCo (G1 actors, props, fixed cameras, randomized conditions) with exact labels",
+    "help": "Wire the Event catalog's Catalog output into Catalog and a Generation plan into Plan. Preview: one demo clip in the chosen Environment, every camera streamed live on telemetry channels cam1–cam4, and a top-down scene for the 3D view. Generate: positives and hard negatives of every chosen event in equal amounts, frames at 2 fps with YOLO polygon labels, keypoints for pose tasks, and one metadata record per frame (meta/render.jsonl). No event-specific code: everything comes from the catalog.",
+    "inputs": [
+        {
+            "id": "catalog",
+            "label": "Catalog",
+            "type": "files",
+            "formats": [
+                "json",
+                "yaml"
+            ]
+        },
+        {
+            "id": "plan",
+            "label": "Plan",
+            "type": "files",
+            "optional": true,
+            "formats": [
+                "json"
+            ]
+        }
+    ],
+    "outputs": [
+        {
+            "id": "frames",
+            "label": "Frames and labels",
+            "type": "files",
+            "formats": [
+                "jpg",
+                "txt",
+                "jsonl",
+                "json"
+            ]
+        },
+        {
+            "id": "previews",
+            "label": "Previews",
+            "type": "files",
+            "formats": [
+                "jpg",
+                "jsonl"
+            ]
+        },
+        {
+            "id": "table",
+            "label": "Labels per class",
+            "type": "table",
+            "formats": [
+                "csv"
+            ]
+        },
+        {
+            "id": "metrics",
+            "label": "Metrics",
+            "type": "metrics",
+            "formats": [
+                "json"
+            ]
+        },
+        {
+            "id": "scene",
+            "label": "Top-down scene",
+            "type": "scene",
+            "formats": [
+                "json"
+            ]
+        }
+    ],
+    "params": [
+        {
+            "key": "mode",
+            "label": "Mode",
+            "type": "select",
+            "default": "Generate",
+            "options": [
+                "Preview",
+                "Generate"
+            ]
+        },
+        {
+            "key": "environment",
+            "label": "Environment (preview)",
+            "type": "text",
+            "default": "warehouse",
+            "help": "warehouse, parking_lot, lobby or any environment of the catalog"
+        },
+        {
+            "key": "frames_per_event",
+            "label": "Frames per event (without a plan)",
+            "type": "number",
+            "default": 150
+        },
+        {
+            "key": "width",
+            "label": "Width",
+            "type": "number",
+            "default": 960
+        },
+        {
+            "key": "height",
+            "label": "Height",
+            "type": "number",
+            "default": 540
+        },
+        {
+            "key": "seed",
+            "label": "Seed (without a plan)",
+            "type": "number",
+            "default": 1
+        },
+        {
+            "key": "min_pixels",
+            "label": "Smallest label (pixels)",
+            "type": "number",
+            "default": 120
+        },
+        {
+            "key": "keep_unrelated",
+            "label": "Keep unrelated frames",
+            "type": "number",
+            "default": 0.25,
+            "min": 0,
+            "max": 1,
+            "help": "Share of frames that show neither the positive nor the look-alike that are kept"
+        },
+        {
+            "key": "previews",
+            "label": "Preview images",
+            "type": "number",
+            "default": 150
+        }
+    ],
+    "hardware": [
+        "cpu"
+    ],
+    "packages": [
+        "mujoco>=3.1",
+        "opencv-python-headless",
+        "numpy"
+    ],
+    "esasim": {
+        "version": 1
+    }
+}

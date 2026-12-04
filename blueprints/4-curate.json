@@ -1,0 +1,508 @@
+{
+    "esasim": {
+        "kind": "blueprint",
+        "flow_id": 184
+    },
+    "name": "4 · Curate",
+    "description": "Real data converted, quality and duplicate checks, embeddings, then one dataset split by clip with a before/after report",
+    "published_version": 0,
+    "updated": "2026-12-04 19:57:40",
+    "graph": {
+        "nodes": [
+            {
+                "id": "assets",
+                "type": "project-assets",
+                "x": -740,
+                "y": -385,
+                "params": {
+                    "files": "catalog/catalog.yaml"
+                },
+                "title": "Catalog file"
+            },
+            {
+                "id": "catalog",
+                "type": "ws-event-catalog-2",
+                "x": -380,
+                "y": -385,
+                "params": {
+                    "events": "all"
+                },
+                "title": "Event catalog"
+            },
+            {
+                "id": "render",
+                "type": "dataset",
+                "x": -380,
+                "y": -94,
+                "params": {
+                    "dataset": "76",
+                    "version": "latest",
+                    "pattern": "*"
+                },
+                "title": "Rendered frames (vf-render)"
+            },
+            {
+                "id": "t2v",
+                "type": "dataset",
+                "x": -380,
+                "y": 146,
+                "params": {
+                    "dataset": "77",
+                    "version": "latest",
+                    "pattern": "*"
+                },
+                "title": "Text-to-video frames (vf-t2v)"
+            },
+            {
+                "id": "raw",
+                "type": "dataset",
+                "x": -360,
+                "y": 390,
+                "params": {
+                    "dataset": "78",
+                    "version": "latest",
+                    "pattern": "*"
+                },
+                "title": "Real datasets as downloaded (vf-real-raw)"
+            },
+            {
+                "id": "real_fall",
+                "type": "ws-real-data",
+                "x": 260,
+                "y": 280,
+                "params": {
+                    "event": "person_fallen",
+                    "max_images": 0,
+                    "blur_faces": true
+                },
+                "title": "Real data · person_fallen (CAUCAFall)"
+            },
+            {
+                "id": "quality",
+                "type": "image-quality",
+                "x": 600,
+                "y": -117,
+                "params": [],
+                "title": "Image quality check"
+            },
+            {
+                "id": "embed",
+                "type": "embed-images",
+                "x": 740,
+                "y": 320,
+                "params": {
+                    "model": "CLIP ViT-B/32",
+                    "accelerator": "auto"
+                },
+                "title": "Embed images (CLIP)"
+            },
+            {
+                "id": "dups",
+                "type": "find-duplicates",
+                "x": 1080,
+                "y": 14,
+                "params": {
+                    "distance": 6,
+                    "similarity": 0.97
+                },
+                "title": "Find duplicates"
+            },
+            {
+                "id": "map",
+                "type": "embedding-map",
+                "x": 1480,
+                "y": 380,
+                "params": {
+                    "method": "auto"
+                },
+                "title": "Embedding map"
+            },
+            {
+                "id": "merge",
+                "type": "ws-merge-and-split",
+                "x": 1480,
+                "y": -385,
+                "params": {
+                    "val_pct": 15,
+                    "test_pct": 15,
+                    "seed": 1
+                },
+                "title": "Merge and split (by clip)",
+                "dest": {
+                    "location": 9,
+                    "name": "vf-dataset",
+                    "folder": "",
+                    "live": true,
+                    "move": false,
+                    "ports": [
+                        "dataset"
+                    ]
+                }
+            },
+            {
+                "id": "report_md",
+                "type": "text-view",
+                "x": 2160,
+                "y": -340,
+                "params": [],
+                "title": "Before / after"
+            },
+            {
+                "id": "report_tab",
+                "type": "table-view",
+                "x": 2160,
+                "y": -94,
+                "params": [],
+                "title": "Frames by source, event and split · removed by reason · class balance"
+            },
+            {
+                "id": "map_view",
+                "type": "chart",
+                "x": 2160,
+                "y": 404,
+                "params": {
+                    "kind": "points",
+                    "x": "x",
+                    "y": "y"
+                },
+                "title": "Embedding map (each dot a frame)"
+            },
+            {
+                "id": "real_report",
+                "type": "table-view",
+                "x": 740,
+                "y": 660,
+                "params": [],
+                "title": "Real data: dataset classes by scenario (check the mapping)"
+            }
+        ],
+        "edges": [
+            {
+                "id": "assets.files>catalog.catalog",
+                "from": {
+                    "node": "assets",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "catalog",
+                    "port": "catalog"
+                }
+            },
+            {
+                "id": "raw.files>real_fall.files",
+                "from": {
+                    "node": "raw",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "real_fall",
+                    "port": "files"
+                }
+            },
+            {
+                "id": "catalog.catalog>real_fall.catalog",
+                "from": {
+                    "node": "catalog",
+                    "port": "catalog"
+                },
+                "to": {
+                    "node": "real_fall",
+                    "port": "catalog"
+                }
+            },
+            {
+                "id": "render.files>quality.images",
+                "from": {
+                    "node": "render",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "quality",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "t2v.files>quality.images",
+                "from": {
+                    "node": "t2v",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "quality",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "real_fall.frames>quality.images",
+                "from": {
+                    "node": "real_fall",
+                    "port": "frames"
+                },
+                "to": {
+                    "node": "quality",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "render.files>embed.images",
+                "from": {
+                    "node": "render",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "embed",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "t2v.files>embed.images",
+                "from": {
+                    "node": "t2v",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "embed",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "real_fall.frames>embed.images",
+                "from": {
+                    "node": "real_fall",
+                    "port": "frames"
+                },
+                "to": {
+                    "node": "embed",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "render.files>dups.images",
+                "from": {
+                    "node": "render",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "dups",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "t2v.files>dups.images",
+                "from": {
+                    "node": "t2v",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "dups",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "real_fall.frames>dups.images",
+                "from": {
+                    "node": "real_fall",
+                    "port": "frames"
+                },
+                "to": {
+                    "node": "dups",
+                    "port": "images"
+                }
+            },
+            {
+                "id": "quality.table>dups.quality",
+                "from": {
+                    "node": "quality",
+                    "port": "table"
+                },
+                "to": {
+                    "node": "dups",
+                    "port": "quality"
+                }
+            },
+            {
+                "id": "embed.embeddings>dups.embeddings",
+                "from": {
+                    "node": "embed",
+                    "port": "embeddings"
+                },
+                "to": {
+                    "node": "dups",
+                    "port": "embeddings"
+                }
+            },
+            {
+                "id": "embed.embeddings>map.embeddings",
+                "from": {
+                    "node": "embed",
+                    "port": "embeddings"
+                },
+                "to": {
+                    "node": "map",
+                    "port": "embeddings"
+                }
+            },
+            {
+                "id": "quality.table>map.flags",
+                "from": {
+                    "node": "quality",
+                    "port": "table"
+                },
+                "to": {
+                    "node": "map",
+                    "port": "flags"
+                }
+            },
+            {
+                "id": "dups.table>map.flags",
+                "from": {
+                    "node": "dups",
+                    "port": "table"
+                },
+                "to": {
+                    "node": "map",
+                    "port": "flags"
+                }
+            },
+            {
+                "id": "render.files>merge.render",
+                "from": {
+                    "node": "render",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "merge",
+                    "port": "render"
+                }
+            },
+            {
+                "id": "t2v.files>merge.t2v",
+                "from": {
+                    "node": "t2v",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "merge",
+                    "port": "t2v"
+                }
+            },
+            {
+                "id": "real_fall.frames>merge.real",
+                "from": {
+                    "node": "real_fall",
+                    "port": "frames"
+                },
+                "to": {
+                    "node": "merge",
+                    "port": "real"
+                }
+            },
+            {
+                "id": "quality.table>merge.flags",
+                "from": {
+                    "node": "quality",
+                    "port": "table"
+                },
+                "to": {
+                    "node": "merge",
+                    "port": "flags"
+                }
+            },
+            {
+                "id": "dups.table>merge.flags",
+                "from": {
+                    "node": "dups",
+                    "port": "table"
+                },
+                "to": {
+                    "node": "merge",
+                    "port": "flags"
+                }
+            },
+            {
+                "id": "catalog.catalog>merge.catalog",
+                "from": {
+                    "node": "catalog",
+                    "port": "catalog"
+                },
+                "to": {
+                    "node": "merge",
+                    "port": "catalog"
+                }
+            },
+            {
+                "id": "merge.report>report_md.text",
+                "from": {
+                    "node": "merge",
+                    "port": "report"
+                },
+                "to": {
+                    "node": "report_md",
+                    "port": "text"
+                }
+            },
+            {
+                "id": "merge.report>report_tab.data",
+                "from": {
+                    "node": "merge",
+                    "port": "report"
+                },
+                "to": {
+                    "node": "report_tab",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "map.map>map_view.data",
+                "from": {
+                    "node": "map",
+                    "port": "map"
+                },
+                "to": {
+                    "node": "map_view",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "real_fall.report>real_report.data",
+                "from": {
+                    "node": "real_fall",
+                    "port": "report"
+                },
+                "to": {
+                    "node": "real_report",
+                    "port": "data"
+                }
+            }
+        ],
+        "notes": [],
+        "dash": {
+            "items": {
+                "report_md": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 6,
+                    "h": 7
+                },
+                "report_tab": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 6,
+                    "h": 7
+                },
+                "map_view": {
+                    "x": 0,
+                    "y": 7,
+                    "w": 6,
+                    "h": 7
+                },
+                "real_report": {
+                    "x": 6,
+                    "y": 7,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        }
+    }
+}

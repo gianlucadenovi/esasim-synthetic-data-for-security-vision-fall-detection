@@ -1,0 +1,146 @@
+{
+    "esasim": {
+        "kind": "blueprint",
+        "flow_id": 181
+    },
+    "name": "1 · Event catalog",
+    "description": "Edit, check and save the event catalog; every other flow reads it",
+    "published_version": 0,
+    "updated": "2026-12-04 19:42:17",
+    "graph": {
+        "nodes": [
+            {
+                "id": "assets",
+                "type": "project-assets",
+                "x": 0,
+                "y": 0,
+                "params": {
+                    "files": "catalog/catalog.yaml"
+                },
+                "title": "Catalog file"
+            },
+            {
+                "id": "catalog",
+                "type": "ws-event-catalog-2",
+                "x": 280,
+                "y": 0,
+                "params": {
+                    "events": "all"
+                },
+                "title": "Event catalog",
+                "keep": {
+                    "folder": "catalog",
+                    "ports": [
+                        "catalog"
+                    ]
+                }
+            },
+            {
+                "id": "editor",
+                "type": "ws-catalog-editor",
+                "x": 580,
+                "y": -120,
+                "params": {
+                    "catalog_node": "catalog"
+                },
+                "title": "Catalog"
+            },
+            {
+                "id": "events",
+                "type": "table-view",
+                "x": 580,
+                "y": 60,
+                "params": [],
+                "title": "Events"
+            },
+            {
+                "id": "report",
+                "type": "text-view",
+                "x": 580,
+                "y": 200,
+                "params": [],
+                "title": "Check report"
+            }
+        ],
+        "edges": [
+            {
+                "id": "assets.files>catalog.catalog",
+                "from": {
+                    "node": "assets",
+                    "port": "files"
+                },
+                "to": {
+                    "node": "catalog",
+                    "port": "catalog"
+                }
+            },
+            {
+                "id": "catalog.catalog>editor.catalog",
+                "from": {
+                    "node": "catalog",
+                    "port": "catalog"
+                },
+                "to": {
+                    "node": "editor",
+                    "port": "catalog"
+                }
+            },
+            {
+                "id": "catalog.report>editor.report",
+                "from": {
+                    "node": "catalog",
+                    "port": "report"
+                },
+                "to": {
+                    "node": "editor",
+                    "port": "report"
+                }
+            },
+            {
+                "id": "catalog.table>events.data",
+                "from": {
+                    "node": "catalog",
+                    "port": "table"
+                },
+                "to": {
+                    "node": "events",
+                    "port": "data"
+                }
+            },
+            {
+                "id": "catalog.report>report.text",
+                "from": {
+                    "node": "catalog",
+                    "port": "report"
+                },
+                "to": {
+                    "node": "report",
+                    "port": "text"
+                }
+            }
+        ],
+        "notes": [],
+        "dash": {
+            "items": {
+                "editor": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 6,
+                    "h": 14
+                },
+                "events": {
+                    "x": 6,
+                    "y": 0,
+                    "w": 6,
+                    "h": 21
+                },
+                "report": {
+                    "x": 0,
+                    "y": 14,
+                    "w": 6,
+                    "h": 7
+                }
+            }
+        }
+    }
+}

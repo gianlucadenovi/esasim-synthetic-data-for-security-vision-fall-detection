@@ -1,0 +1,82 @@
+{
+    "id": "ws-generation-plan-2",
+    "version": "1",
+    "name": "Generation plan",
+    "category": "My blocks",
+    "icon": "sliders",
+    "side": "backend",
+    "customizable": true,
+    "summary": "Which sources make data (render, text-to-video or both), how many frames per event, scale and seed",
+    "help": "Wire Plan into the Scene simulator and the Prompt builder. A source that is not chosen makes nothing. Raise Scale to go from a small first run to the full one.",
+    "inputs": [],
+    "outputs": [
+        {
+            "id": "plan",
+            "label": "Plan",
+            "type": "files",
+            "formats": [
+                "json"
+            ]
+        }
+    ],
+    "params": [
+        {
+            "key": "source",
+            "label": "Source",
+            "type": "select",
+            "default": "render",
+            "options": [
+                "render",
+                "text_to_video",
+                "both"
+            ]
+        },
+        {
+            "key": "frames_render",
+            "label": "Rendered frames per event",
+            "type": "number",
+            "default": 1500,
+            "min": 10,
+            "help": "Positives per event; hard negatives in the same amount"
+        },
+        {
+            "key": "frames_t2v",
+            "label": "Text-to-video frames per event",
+            "type": "number",
+            "default": 50,
+            "min": 0
+        },
+        {
+            "key": "scale",
+            "label": "Scale",
+            "type": "number",
+            "default": 0.1,
+            "min": 0.01,
+            "max": 10
+        },
+        {
+            "key": "seed",
+            "label": "Seed",
+            "type": "number",
+            "default": 1
+        },
+        {
+            "key": "seconds_t2v",
+            "label": "Text-to-video clip seconds",
+            "type": "number",
+            "default": 5
+        },
+        {
+            "key": "t2v_minutes_per_clip",
+            "label": "Expected GPU-minutes per video clip",
+            "type": "number",
+            "default": 8
+        }
+    ],
+    "hardware": [
+        "cpu"
+    ],
+    "esasim": {
+        "version": 1
+    }
+}

@@ -1,0 +1,101 @@
+{
+    "id": "ws-merge-and-split",
+    "version": "1",
+    "name": "Merge and split",
+    "category": "My blocks",
+    "icon": "split",
+    "side": "backend",
+    "customizable": true,
+    "summary": "One dataset from rendered, text-to-video and real frames: curation flags applied, split by clip (never by frame), before/after report",
+    "help": "Wire the frames of the Scene simulator (Render), the Auto-labeller (Text to video) and the Real data block (Real), the tables of Image quality check and Find duplicates (Flags), and the Event catalog. Real test frames go to test_real, which no training variant reads. Fails if a clip lands in two splits.",
+    "inputs": [
+        {
+            "id": "render",
+            "label": "Render",
+            "type": "files",
+            "many": true,
+            "optional": true
+        },
+        {
+            "id": "t2v",
+            "label": "Text to video",
+            "type": "files",
+            "many": true,
+            "optional": true
+        },
+        {
+            "id": "real",
+            "label": "Real",
+            "type": "files",
+            "many": true,
+            "optional": true
+        },
+        {
+            "id": "flags",
+            "label": "Flags",
+            "type": "table",
+            "many": true,
+            "optional": true,
+            "formats": [
+                "csv"
+            ]
+        },
+        {
+            "id": "catalog",
+            "label": "Catalog",
+            "type": "files",
+            "formats": [
+                "json",
+                "yaml"
+            ]
+        }
+    ],
+    "outputs": [
+        {
+            "id": "dataset",
+            "label": "Dataset",
+            "type": "files",
+            "formats": [
+                "jpg",
+                "txt",
+                "csv",
+                "json"
+            ]
+        },
+        {
+            "id": "report",
+            "label": "Report",
+            "type": "table",
+            "formats": [
+                "csv",
+                "md"
+            ]
+        }
+    ],
+    "params": [
+        {
+            "key": "val_pct",
+            "label": "Val % (synthetic)",
+            "type": "number",
+            "default": 15
+        },
+        {
+            "key": "test_pct",
+            "label": "Test % (synthetic)",
+            "type": "number",
+            "default": 15
+        },
+        {
+            "key": "seed",
+            "label": "Seed",
+            "type": "number",
+            "default": 1
+        }
+    ],
+    "hardware": [
+        "cpu"
+    ],
+    "esasim": {
+        "version": 1
+    }
+}
