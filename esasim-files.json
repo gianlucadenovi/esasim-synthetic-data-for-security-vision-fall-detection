@@ -1,0 +1,18 @@
+{
+    "esasim": {
+        "kind": "files",
+        "version": 1
+    },
+    "release": null,
+    "datasets": [],
+    "assets": [
+        {
+            "path": "covers/284507ef-766c-400e-89cc-7a2022649f3a.webp",
+            "size": 172230,
+            "sha256": "f495f250d27307b2526f91df48764beb6dd9c811f8ec20f746d677b3af258d08",
+            "zip": "assets/covers/284507ef-766c-400e-89cc-7a2022649f3a.webp",
+            "in": "repo"
+        }
+    ],
+    "saved": "2026-12-04T19:10:49+00:00"
+}
